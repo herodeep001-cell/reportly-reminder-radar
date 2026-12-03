@@ -122,7 +122,7 @@ export function initials(name?: string | null) {
     .join("");
 }
 
-export function PersonAvatar({ name, src, className }: { name?: string | null; src?: string | null; className?: string }) {
+export function PersonAvatar({ name, src, className }: { name?: string | null | undefined; src?: string | null | undefined; className?: string | undefined }) {
   return (
     <Avatar className={cn("size-8", className)}>
       {src && <AvatarImage src={src} alt={name ?? ""} />}
@@ -131,7 +131,7 @@ export function PersonAvatar({ name, src, className }: { name?: string | null; s
   );
 }
 
-export function PersonChip({ name, sub, src }: { name?: string | null; sub?: string | null; src?: string | null }) {
+export function PersonChip({ name, sub, src }: { name?: string | null | undefined; sub?: string | null | undefined; src?: string | null | undefined }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
       <PersonAvatar name={name} src={src} className="size-7 shrink-0" />
