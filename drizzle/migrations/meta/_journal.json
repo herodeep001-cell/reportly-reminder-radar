@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796335676335,
+      "tag": "0000_reportly_identity_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796335805618,
+      "tag": "0001_reportly_reporting_finance",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796335829296,
+      "tag": "0002_enable_pg_cron",
+      "breakpoints": true
+    }
+  ]
+}
