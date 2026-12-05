@@ -57,9 +57,10 @@ function AppLayout() {
   if (!me) return <Loading />;
 
   async function signOut() {
-    await supabase.auth.signOut();
+    await qc.cancelQueries();
     qc.clear();
-    nav({ to: "/login" });
+    await supabase.auth.signOut();
+    nav({ to: "/login", replace: true });
   }
 
   return (

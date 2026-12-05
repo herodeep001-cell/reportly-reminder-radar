@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { errMsg } from "@/lib/format";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in — Reportly" }] }),
+  head: () => ({ meta: [{ title: "Sign in — Reportly" }, { name: "description", content: "Sign in to Reportly to submit daily reports and manage team performance." }, { property: "og:title", content: "Sign in — Reportly" }, { property: "og:description", content: "Sign in to your Reportly account." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Login,
 });
 
@@ -25,7 +25,7 @@ function Login() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     nav({ to: "/dashboard" });
   }
 

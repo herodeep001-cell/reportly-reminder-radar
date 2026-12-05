@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/forgot-password")({
-  head: () => ({ meta: [{ title: "Reset password — Reportly" }] }),
+  head: () => ({ meta: [{ title: "Reset password — Reportly" }, { name: "description", content: "Request a secure Reportly password reset link." }, { property: "og:title", content: "Reset password — Reportly" }, { property: "og:description", content: "Request a Reportly password reset link." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Forgot,
 });
 
@@ -18,7 +18,7 @@ function Forgot() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSent(true);
   }
   return (

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Choose a new password — Reportly" }] }),
+  head: () => ({ meta: [{ title: "Choose a new password — Reportly" }, { name: "description", content: "Choose a new password for your Reportly account." }, { property: "og:title", content: "Choose a new password — Reportly" }, { property: "og:description", content: "Choose your new Reportly password." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Reset,
 });
 
@@ -18,10 +18,10 @@ function Reset() {
   const [pw2, setPw2] = useState("");
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 8) return toast.error("Use at least 8 characters");
-    if (pw !== pw2) return toast.error("Passwords do not match");
+    if (pw.length < 8) { toast.error("Use at least 8 characters"); return; }
+    if (pw !== pw2) { toast.error("Passwords do not match"); return; }
     const { error } = await supabase.auth.updateUser({ password: pw });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Password updated");
     nav({ to: "/dashboard" });
   }

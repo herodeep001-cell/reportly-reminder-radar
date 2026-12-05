@@ -15,7 +15,25 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AppAccessRouteImport } from './routes/_app.access'
+import { Route as AppActivityRouteImport } from './routes/_app.activity'
+import { Route as AppAnalyticsRouteImport } from './routes/_app.analytics'
+import { Route as AppApprovalsRouteImport } from './routes/_app.approvals'
+import { Route as AppBecomeLeaderRouteImport } from './routes/_app.become-leader'
+import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppFeedbackRouteImport } from './routes/_app.feedback'
+import { Route as AppFinancesRouteImport } from './routes/_app.finances'
+import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
+import { Route as AppOrdersRouteImport } from './routes/_app.orders'
+import { Route as AppPeopleRouteImport } from './routes/_app.people'
+import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppReportRouteImport } from './routes/_app.report'
+import { Route as AppReportsRouteImport } from './routes/_app.reports'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as AppTeamRouteImport } from './routes/_app.team'
+import { Route as AppTopEarnersRouteImport } from './routes/_app.top-earners'
+import { Route as AppPeopleIdRouteImport } from './routes/_app.people.$id'
+import { Route as AppReportsIdRouteImport } from './routes/_app.reports.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,10 +64,100 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAccessRoute = AppAccessRouteImport.update({
+  id: '/access',
+  path: '/access',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppActivityRoute = AppActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppApprovalsRoute = AppApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBecomeLeaderRoute = AppBecomeLeaderRouteImport.update({
+  id: '/become-leader',
+  path: '/become-leader',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFeedbackRoute = AppFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinancesRoute = AppFinancesRouteImport.update({
+  id: '/finances',
+  path: '/finances',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrdersRoute = AppOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPeopleRoute = AppPeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppReportRoute = AppReportRouteImport.update({
   id: '/report',
   path: '/report',
   getParentRoute: () => AppRoute,
+} as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTeamRoute = AppTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTopEarnersRoute = AppTopEarnersRouteImport.update({
+  id: '/top-earners',
+  path: '/top-earners',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPeopleIdRoute = AppPeopleIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppPeopleRoute,
+} as any)
+const AppReportsIdRoute = AppReportsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppReportsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -58,7 +166,25 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/access': typeof AppAccessRoute
+  '/activity': typeof AppActivityRoute
+  '/analytics': typeof AppAnalyticsRoute
+  '/approvals': typeof AppApprovalsRoute
+  '/become-leader': typeof AppBecomeLeaderRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/feedback': typeof AppFeedbackRoute
+  '/finances': typeof AppFinancesRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/orders': typeof AppOrdersRoute
+  '/people': typeof AppPeopleRouteWithChildren
+  '/profile': typeof AppProfileRoute
   '/report': typeof AppReportRoute
+  '/reports': typeof AppReportsRouteWithChildren
+  '/settings': typeof AppSettingsRoute
+  '/team': typeof AppTeamRoute
+  '/top-earners': typeof AppTopEarnersRoute
+  '/people/$id': typeof AppPeopleIdRoute
+  '/reports/$id': typeof AppReportsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -66,7 +192,25 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/access': typeof AppAccessRoute
+  '/activity': typeof AppActivityRoute
+  '/analytics': typeof AppAnalyticsRoute
+  '/approvals': typeof AppApprovalsRoute
+  '/become-leader': typeof AppBecomeLeaderRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/feedback': typeof AppFeedbackRoute
+  '/finances': typeof AppFinancesRoute
+  '/notifications': typeof AppNotificationsRoute
+  '/orders': typeof AppOrdersRoute
+  '/people': typeof AppPeopleRouteWithChildren
+  '/profile': typeof AppProfileRoute
   '/report': typeof AppReportRoute
+  '/reports': typeof AppReportsRouteWithChildren
+  '/settings': typeof AppSettingsRoute
+  '/team': typeof AppTeamRoute
+  '/top-earners': typeof AppTopEarnersRoute
+  '/people/$id': typeof AppPeopleIdRoute
+  '/reports/$id': typeof AppReportsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,7 +220,25 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_app/access': typeof AppAccessRoute
+  '/_app/activity': typeof AppActivityRoute
+  '/_app/analytics': typeof AppAnalyticsRoute
+  '/_app/approvals': typeof AppApprovalsRoute
+  '/_app/become-leader': typeof AppBecomeLeaderRoute
+  '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/feedback': typeof AppFeedbackRoute
+  '/_app/finances': typeof AppFinancesRoute
+  '/_app/notifications': typeof AppNotificationsRoute
+  '/_app/orders': typeof AppOrdersRoute
+  '/_app/people': typeof AppPeopleRouteWithChildren
+  '/_app/profile': typeof AppProfileRoute
   '/_app/report': typeof AppReportRoute
+  '/_app/reports': typeof AppReportsRouteWithChildren
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/team': typeof AppTeamRoute
+  '/_app/top-earners': typeof AppTopEarnersRoute
+  '/_app/people/$id': typeof AppPeopleIdRoute
+  '/_app/reports/$id': typeof AppReportsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -86,7 +248,25 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/access'
+    | '/activity'
+    | '/analytics'
+    | '/approvals'
+    | '/become-leader'
+    | '/dashboard'
+    | '/feedback'
+    | '/finances'
+    | '/notifications'
+    | '/orders'
+    | '/people'
+    | '/profile'
     | '/report'
+    | '/reports'
+    | '/settings'
+    | '/team'
+    | '/top-earners'
+    | '/people/$id'
+    | '/reports/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -94,7 +274,25 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/access'
+    | '/activity'
+    | '/analytics'
+    | '/approvals'
+    | '/become-leader'
+    | '/dashboard'
+    | '/feedback'
+    | '/finances'
+    | '/notifications'
+    | '/orders'
+    | '/people'
+    | '/profile'
     | '/report'
+    | '/reports'
+    | '/settings'
+    | '/team'
+    | '/top-earners'
+    | '/people/$id'
+    | '/reports/$id'
   id:
     | '__root__'
     | '/'
@@ -103,7 +301,25 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/_app/access'
+    | '/_app/activity'
+    | '/_app/analytics'
+    | '/_app/approvals'
+    | '/_app/become-leader'
+    | '/_app/dashboard'
+    | '/_app/feedback'
+    | '/_app/finances'
+    | '/_app/notifications'
+    | '/_app/orders'
+    | '/_app/people'
+    | '/_app/profile'
     | '/_app/report'
+    | '/_app/reports'
+    | '/_app/settings'
+    | '/_app/team'
+    | '/_app/top-earners'
+    | '/_app/people/$id'
+    | '/_app/reports/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -159,6 +375,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/access': {
+      id: '/_app/access'
+      path: '/access'
+      fullPath: '/access'
+      preLoaderRoute: typeof AppAccessRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/activity': {
+      id: '/_app/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/analytics': {
+      id: '/_app/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AppAnalyticsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/approvals': {
+      id: '/_app/approvals'
+      path: '/approvals'
+      fullPath: '/approvals'
+      preLoaderRoute: typeof AppApprovalsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/become-leader': {
+      id: '/_app/become-leader'
+      path: '/become-leader'
+      fullPath: '/become-leader'
+      preLoaderRoute: typeof AppBecomeLeaderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/feedback': {
+      id: '/_app/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof AppFeedbackRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/finances': {
+      id: '/_app/finances'
+      path: '/finances'
+      fullPath: '/finances'
+      preLoaderRoute: typeof AppFinancesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orders': {
+      id: '/_app/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AppOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/people': {
+      id: '/_app/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof AppPeopleRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/report': {
       id: '/_app/report'
       path: '/report'
@@ -166,15 +466,113 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReportRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/reports': {
+      id: '/_app/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/team': {
+      id: '/_app/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof AppTeamRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/top-earners': {
+      id: '/_app/top-earners'
+      path: '/top-earners'
+      fullPath: '/top-earners'
+      preLoaderRoute: typeof AppTopEarnersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/people/$id': {
+      id: '/_app/people/$id'
+      path: '/$id'
+      fullPath: '/people/$id'
+      preLoaderRoute: typeof AppPeopleIdRouteImport
+      parentRoute: typeof AppPeopleRoute
+    }
+    '/_app/reports/$id': {
+      id: '/_app/reports/$id'
+      path: '/$id'
+      fullPath: '/reports/$id'
+      preLoaderRoute: typeof AppReportsIdRouteImport
+      parentRoute: typeof AppReportsRoute
+    }
   }
 }
 
+interface AppPeopleRouteChildren {
+  AppPeopleIdRoute: typeof AppPeopleIdRoute
+}
+
+const AppPeopleRouteChildren: AppPeopleRouteChildren = {
+  AppPeopleIdRoute: AppPeopleIdRoute,
+}
+
+const AppPeopleRouteWithChildren = AppPeopleRoute._addFileChildren(
+  AppPeopleRouteChildren,
+)
+
+interface AppReportsRouteChildren {
+  AppReportsIdRoute: typeof AppReportsIdRoute
+}
+
+const AppReportsRouteChildren: AppReportsRouteChildren = {
+  AppReportsIdRoute: AppReportsIdRoute,
+}
+
+const AppReportsRouteWithChildren = AppReportsRoute._addFileChildren(
+  AppReportsRouteChildren,
+)
+
 interface AppRouteChildren {
+  AppAccessRoute: typeof AppAccessRoute
+  AppActivityRoute: typeof AppActivityRoute
+  AppAnalyticsRoute: typeof AppAnalyticsRoute
+  AppApprovalsRoute: typeof AppApprovalsRoute
+  AppBecomeLeaderRoute: typeof AppBecomeLeaderRoute
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppFeedbackRoute: typeof AppFeedbackRoute
+  AppFinancesRoute: typeof AppFinancesRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppOrdersRoute: typeof AppOrdersRoute
+  AppPeopleRoute: typeof AppPeopleRouteWithChildren
+  AppProfileRoute: typeof AppProfileRoute
   AppReportRoute: typeof AppReportRoute
+  AppReportsRoute: typeof AppReportsRouteWithChildren
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppTeamRoute: typeof AppTeamRoute
+  AppTopEarnersRoute: typeof AppTopEarnersRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAccessRoute: AppAccessRoute,
+  AppActivityRoute: AppActivityRoute,
+  AppAnalyticsRoute: AppAnalyticsRoute,
+  AppApprovalsRoute: AppApprovalsRoute,
+  AppBecomeLeaderRoute: AppBecomeLeaderRoute,
+  AppDashboardRoute: AppDashboardRoute,
+  AppFeedbackRoute: AppFeedbackRoute,
+  AppFinancesRoute: AppFinancesRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppOrdersRoute: AppOrdersRoute,
+  AppPeopleRoute: AppPeopleRouteWithChildren,
+  AppProfileRoute: AppProfileRoute,
   AppReportRoute: AppReportRoute,
+  AppReportsRoute: AppReportsRouteWithChildren,
+  AppSettingsRoute: AppSettingsRoute,
+  AppTeamRoute: AppTeamRoute,
+  AppTopEarnersRoute: AppTopEarnersRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

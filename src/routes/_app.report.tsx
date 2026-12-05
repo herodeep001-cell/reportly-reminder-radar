@@ -233,7 +233,7 @@ function DailyReport() {
             <input type="file" multiple accept="image/jpeg,image/png,application/pdf" className="hidden" onChange={(e) => {
               const list = Array.from(e.target.files ?? []);
               const bad = list.find((x) => !["image/jpeg", "image/png", "application/pdf"].includes(x.type) || x.size > 20 * 1024 * 1024);
-              if (bad) return toast.error(`${bad.name}: JPG, PNG or PDF up to 20 MB only`);
+              if (bad) { toast.error(`${bad.name}: JPG, PNG or PDF up to 20 MB only`); return; }
               setFiles([...files, ...list]);
               e.target.value = "";
             }} />

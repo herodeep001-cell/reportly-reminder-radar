@@ -1,0 +1,158 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, CheckCircle2, ClipboardList, Clock3, Eye, MessageCircle, ShoppingBag, Users, Wallet } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { supabase } from "@/integrations/supabase/client";
+import { usePeople, useRequiredMe, useSettings } from "@/hooks/use-me";
+import { useBalances, useOrders, useReports, useSupervisedIds } from "@/hooks/use-data";
+import { EmptyState, ErrorBox, Loading, PageHeader, PersonAvatar, PersonChip, Section, StatCard, StatusBadge, pctChange } from "@/components/app/common";
+import { RelationshipCards } from "@/components/app/relationship-cards";
+import { Button } from "@/components/ui/button";
+import { daysAgoISO, fmtDateTime, label, money, todayISO } from "@/lib/format";
+import { orderValue } from "@/lib/finance";
+
+export const Route = createFileRoute("/_app/dashboard")({
+  head: () => ({ meta: [
+    { title: "Dashboard — Reportly" },
+    { name: "description", content: "Your Reportly daily performance, orders, reporting status and team overview." },
+    { property: "og:title", content: "Dashboard — Reportly" },
+    { property: "og:description", content: "Daily performance, orders, reporting status and team overview." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: Dashboard,
+});
+
+function Dashboard() {
+  const me = useRequiredMe();
+  const settings = useSettings();
+  const people = usePeople();
+  const supervised = useSupervisedIds(me);
+  const ids = me.isSuper || me.isAdmin ? supervised.data : [me.id];
+  const ready = ids !== undefined;
+  const today = todayISO();
+  const since30 = daysAgoISO(29);
+  const currency = settings.data?.reporting_currency ?? "GBP";
+  const orders = useOrders({ userIds: ready ? ids : undefined, since: since30 });
+  const reports = useReports({ userIds: ready ? ids : undefined, since: since30 });
+  const balances = useBalances(me.id);
+  const todayOrders = useOrders({ userIds: ready ? ids : undefined, since: today });
+  const todayReports = useReports({ userIds: ready ? ids : undefined, since: today });
+  const announcements = useQuery({
+    queryKey: ["announcements"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("announcements").select("*").order("created_at", { ascending: false }).limit(3);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  if (!ready || orders.isLoading || reports.isLoading) return <Loading />;
+  if (orders.error || reports.error) return <ErrorBox error={orders.error ?? reports.error} />;
+
+  const allOrders = orders.data ?? [];
+  const allReports = reports.data ?? [];
+  const todaysOrders = (todayOrders.data ?? []).filter((o) => o.order_date === today);
+  const todaysReports = (todayReports.data ?? []).filter((r) => r.report_date === today);
+  const myReport = todaysReports.find((r) => r.user_id === me.id);
+  const todayValue = orderValue(todaysOrders, currency);
+  const completed = todaysOrders.filter((o) => o.status === "completed").length;
+  const scouting = myReport?.prospects_scouted ?? 0;
+  const manager = me.isSuper || me.isAdmin;
+  const memberCount = manager ? ids?.length ?? 0 : 1;
+  const outstandingReports = Math.max(0, memberCount - new Set(todaysReports.map((r) => r.user_id)).size);
+  const valueFor = (days: number) => orderValue(allOrders.filter((o) => o.order_date >= daysAgoISO(days - 1)), currency);
+  const recentValue = valueFor(7);
+  const previousValue = orderValue(allOrders.filter((o) => o.order_date >= daysAgoISO(13) && o.order_date < daysAgoISO(6)), currency);
+  const chart = Array.from({ length: 14 }, (_, i) => {
+    const date = daysAgoISO(13 - i);
+    const os = allOrders.filter((o) => o.order_date === date);
+    return { date: date.slice(5), value: orderValue(os, currency), orders: os.length };
+  });
+  const recentReports = [...allReports].slice(0, 6);
+  const person = (id: string) => people.data?.map.get(id);
+
+  return (
+    <div className="space-y-6">
+      <section className="relative overflow-hidden rounded-2xl bg-sidebar px-5 py-6 text-sidebar-foreground sm:px-7">
+        <div className="absolute -right-16 -top-20 size-64 rounded-full border-[42px] border-sidebar-primary/10" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <PersonAvatar name={me.profile.legal_name} src={me.profile.avatar_url} className="size-14 border-2 border-sidebar-primary/40" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sidebar-primary">Your daily command centre</p>
+              <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Welcome back, {me.profile.nickname}</h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-sidebar-foreground/75">
+                <StatusBadge status={me.profile.personal_status} />
+                <span>{myReport ? `Report ${label(myReport.status).toLowerCase()} ${fmtDateTime(myReport.submitted_at)}` : "Today's report is still outstanding"}</span>
+              </div>
+            </div>
+          </div>
+          <Button asChild className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90">
+            <Link to="/report" search={{ date: today }}>{myReport ? "View today's report" : "Submit today's report"}<ArrowRight /></Link>
+          </Button>
+        </div>
+      </section>
+
+      {announcements.data?.map((a) => (
+        <div key={a.id} className="rounded-lg border border-primary/15 bg-secondary p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Organisation announcement · {fmtDateTime(a.created_at)}</p>
+          <h2 className="mt-1 font-semibold">{a.title}</h2>
+          <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{a.body}</p>
+        </div>
+      ))}
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label={manager ? "Orders today" : "Today's orders"} value={todaysOrders.length} icon={<ShoppingBag />} hint={`${completed} completed`} />
+        <StatCard label="Total order value" value={money(todayValue, currency)} icon={<Wallet />} hint="Recorded value, not cash collected" />
+        <StatCard label={manager ? "Reports submitted" : "Prospects scouted"} value={manager ? todaysReports.length : scouting} icon={<ClipboardList />} hint={manager ? `${outstandingReports} outstanding` : `${myReport?.prospects_contacted ?? 0} contacted · ${myReport?.replies_received ?? 0} replies`} />
+        <StatCard label={manager ? "Team attendance" : "Available balance"} value={manager ? `${todaysReports.filter((r) => r.attended_office).length}/${memberCount}` : money(balances.data?.available, currency)} icon={manager ? <Users /> : <Wallet />} hint={manager ? "Present today" : `${money(balances.data?.outstanding, currency)} outstanding remittance`} />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+        <Section title="Order value trend" actions={<span className="text-xs text-muted-foreground">Last 14 days · {currency}</span>}>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chart} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+                <defs><linearGradient id="orderFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--color-chart-1)" stopOpacity={0.35} /><stop offset="100%" stopColor="var(--color-chart-1)" stopOpacity={0.02} /></linearGradient></defs>
+                <CartesianGrid vertical={false} stroke="var(--color-border)" />
+                <XAxis dataKey="date" tickLine={false} axisLine={false} fontSize={11} />
+                <YAxis tickLine={false} axisLine={false} fontSize={11} width={44} />
+                <Tooltip formatter={(v) => [money(Number(v), currency), "Order value"]} contentStyle={{ borderRadius: 8, border: "1px solid var(--color-border)", background: "var(--color-card)" }} />
+                <Area type="monotone" dataKey="value" stroke="var(--color-chart-1)" strokeWidth={2.5} fill="url(#orderFill)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="grid grid-cols-3 gap-2 border-t pt-3 text-center">
+            {[3, 7, 30].map((d) => <div key={d}><p className="text-xs text-muted-foreground">Last {d} days</p><p className="mt-1 font-display font-bold">{money(valueFor(d), currency)}</p></div>)}
+          </div>
+        </Section>
+        <Section title="Reporting pulse">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-3"><CheckCircle2 className="size-5 text-success" /><div className="flex-1"><p className="text-sm font-medium">7-day order performance</p><p className="text-xs text-muted-foreground">Compared with the previous 7 days</p></div><StatCardInline value={pctChange(recentValue, previousValue)} /></div>
+            <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-3"><Clock3 className="size-5 text-warning-foreground" /><div><p className="text-sm font-medium">{allReports.filter((r) => r.is_late).length} late reports</p><p className="text-xs text-muted-foreground">Across the last 30 days</p></div></div>
+            <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-3"><MessageCircle className="size-5 text-chart-3" /><div><p className="text-sm font-medium">{allReports.reduce((a, r) => a + r.replies_received, 0)} replies received</p><p className="text-xs text-muted-foreground">Across the last 30 days</p></div></div>
+          </div>
+          <Button asChild variant="outline" className="mt-4 w-full"><Link to="/analytics">Open full analytics<ArrowRight /></Link></Button>
+        </Section>
+      </div>
+
+      {!manager && <RelationshipCards memberId={me.id} />}
+
+      <Section title={manager ? "Recent team reports" : "Recent reports"} actions={<Button asChild variant="ghost" size="sm"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
+        {recentReports.length ? <div className="divide-y">{recentReports.map((r) => {
+          const p = person(r.user_id);
+          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            {manager && <PersonChip name={p?.nickname} src={p?.avatar_url} />}
+            <div className="min-w-0 flex-1"><p className="text-sm font-medium">{r.report_date}{r.is_late ? " · Late" : ""}</p><p className="text-xs text-muted-foreground">{r.prospects_scouted} scouted · {r.replies_received} replies · {r.attended_office ? "Office attended" : "Absent"}</p></div>
+            <StatusBadge status={r.status} /><Eye className="size-4 text-muted-foreground" />
+          </Link>;
+        })}</div> : <EmptyState title="No reports in this period" description="Submitted daily reports will appear here." />}
+      </Section>
+    </div>
+  );
+}
+
+function StatCardInline({ value }: { value: number }) {
+  return <span className={value >= 0 ? "text-sm font-bold text-success" : "text-sm font-bold text-destructive"}>{value >= 0 ? "+" : ""}{value.toFixed(0)}%</span>;
+}

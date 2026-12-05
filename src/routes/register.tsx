@@ -12,7 +12,7 @@ import { errMsg } from "@/lib/format";
 import { imageToAvatarDataUrl } from "@/lib/storage";
 
 export const Route = createFileRoute("/register")({
-  head: () => ({ meta: [{ title: "Create account — Reportly" }] }),
+  head: () => ({ meta: [{ title: "Create account — Reportly" }, { name: "description", content: "Create a Reportly member account and identify your Sponsor and Team Leader." }, { property: "og:title", content: "Create account — Reportly" }, { property: "og:description", content: "Create your Reportly member account." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Register,
 });
 
@@ -27,9 +27,9 @@ function Register() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (f.legal_name.trim().split(/\s+/).length < 2) return toast.error("Enter your full legal name (first and last name)");
-    if (f.password.length < 8) return toast.error("Password must be at least 8 characters");
-    if (f.password !== f.confirm) return toast.error("Passwords do not match");
+    if (f.legal_name.trim().split(/\s+/).length < 2) { toast.error("Enter your full legal name (first and last name)"); return; }
+    if (f.password.length < 8) { toast.error("Password must be at least 8 characters"); return; }
+    if (f.password !== f.confirm) { toast.error("Passwords do not match"); return; }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email: f.email.trim(),
@@ -48,7 +48,7 @@ function Register() {
       },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setDone(true);
   }
 
