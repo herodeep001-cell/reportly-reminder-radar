@@ -1,8 +1,10 @@
 # Reportly remaining work
 
-- [ ] Restore preview by adding every linked route.
-- [ ] Build role-aware dashboards, report history/details and order delivery proof.
-- [ ] Build finances, analytics, Top Earners and feedback.
-- [ ] Build team, people, approvals, reporting access and Team Leader applications.
-- [ ] Build profile, notifications, announcements, organisation settings and activity log.
-- [ ] Run automated tests and an end-to-end browser check; fix issues found.
+- [x] Restore preview by adding every linked route.
+- [x] Build role-aware dashboards, report history/details and order delivery proof.
+- [x] Build finances, analytics, Top Earners and feedback.
+- [x] Build team, people, approvals, reporting access and Team Leader applications.
+- [x] Build profile, notifications, announcements, organisation settings and activity log.
+- [x] Add change history, attendance, evidence review, team management and social sign-up relationship setup.
+- [x] Run financial-rule and all-route tests; check signed-in pages in the browser (29 tests passed).
+- [ ] Submit a real report end to end with a temporary account — blocked because test-account creation was not approved.

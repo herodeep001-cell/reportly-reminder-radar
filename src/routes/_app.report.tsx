@@ -22,7 +22,7 @@ import { CURRENCIES, ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "@
 
 export const Route = createFileRoute("/_app/report")({
   validateSearch: z.object({ date: z.string().optional() }),
-  head: () => ({ meta: [{ title: "Daily Report — Reportly" }] }),
+  head: () => ({ meta: [{ title: "Daily Report — Reportly" }, { name: "description", content: "Submit orders, scouting proof, attendance and downline performance in your daily report." }, { property: "og:title", content: "Daily Report — Reportly" }, { property: "og:description", content: "Submit your complete Reportly daily report." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DailyReport,
 });
 

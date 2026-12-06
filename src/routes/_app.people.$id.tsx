@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowLeft, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { usePeople, useRequiredMe } from "@/hooks/use-me";
+import { usePeople, useRequiredMe, useSettings } from "@/hooks/use-me";
 import { useBalances } from "@/hooks/use-data";
 import { EmptyState, ErrorBox, ExportMenu, Loading, PageHeader, PersonAvatar, Section, StatCard, StatusBadge } from "@/components/app/common";
 import { RelationshipCards } from "@/components/app/relationship-cards";
@@ -23,6 +23,7 @@ function PersonDetail() {
   const { id } = Route.useParams();
   const me = useRequiredMe();
   const people = usePeople();
+  const settings = useSettings();
   const qc = useQueryClient();
   const balances = useBalances(id);
   const [tab, setTab] = useState("overview");
@@ -47,7 +48,7 @@ function PersonDetail() {
   if (q.error) return <ErrorBox error={q.error} />;
   if (!p || !q.data) return <EmptyState title="Account not found or not authorised" />;
   const d = q.data;
-  const currency = "GBP";
+  const currency = settings.data?.reporting_currency ?? "GBP";
   return <div className="space-y-5">
     <Button asChild variant="ghost" size="sm" className="-ml-2"><Link to={me.isSuper ? "/people" : "/team"}><ArrowLeft /> Back</Link></Button>
     <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center"><PersonAvatar name={p.legal_name} src={p.avatar_url} className="size-20" /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h1 className="text-2xl font-bold">{p.legal_name}</h1><StatusBadge status={p.account_status} /></div><p className="text-muted-foreground">“{p.nickname}” · {p.email}</p><p className="mt-1 text-xs text-muted-foreground">Joined {fmtDate(p.created_at)} · {d.roles.map((r) => label(r.role)).join(", ")}</p></div>{me.isSuper && <Button variant={p.account_status === "active" ? "destructive" : "default"} onClick={() => accountStatus(p.account_status === "active" ? "suspended" : "active")}>{p.account_status === "active" ? "Suspend account" : "Reactivate account"}</Button>}</div>

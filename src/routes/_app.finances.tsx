@@ -40,6 +40,7 @@ function FinancesPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const currency = settings.data?.reporting_currency ?? "GBP";
+  const rates = (settings.data?.exchange_rates ?? {}) as Record<string, number>;
   const ownBalances = useBalances(me.id);
   const orders = useOrders({ userIds: [me.id], since: daysAgoISO(89) });
   const teamBalances = useQuery({ queryKey: ["member-balances"], enabled: me.isSuper || me.isAdmin, queryFn: async () => { const { data, error } = await supabase.rpc("member_balances"); if (error) throw error; return data ?? []; } });
@@ -80,7 +81,7 @@ function FinancesPage() {
 
   if (ids === undefined || txns.isLoading || (manager && teamBalances.isLoading)) return <Loading />;
   if (txns.error) return <ErrorBox error={txns.error} />;
-  const orderTotal = orderValue(orders.data ?? [], currency);
+  const orderTotal = orderValue(orders.data ?? [], currency, rates);
   return <div className="space-y-5">
     <PageHeader title={me.isSuper ? "Organisation Finances" : me.isAdmin ? "Team Finances" : "My Financial Balance"} description="Order value, cash held and outstanding remittances are kept separate. Only approved transactions affect confirmed balances." actions={<Button onClick={() => openForm()}><Plus /> {manager ? "Allocate funds" : "Add transaction"}</Button>} />
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

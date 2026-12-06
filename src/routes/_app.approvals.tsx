@@ -22,7 +22,7 @@ function ApprovalsPage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const q = useQuery({ queryKey: ["approval-centre"], queryFn: async () => { const [apps, requests] = await Promise.all([supabase.from("team_leader_applications").select("*").order("created_at", { ascending: false }), supabase.from("team_membership_requests").select("*").order("requested_at", { ascending: false })]); if (apps.error) throw apps.error; if (requests.error) throw requests.error; return { apps: apps.data ?? [], requests: requests.data ?? [] }; } });
-  async function review(kind: "leader" | "membership", id: string, approve: boolean) { setBusy(true); const fn = kind === "leader" ? "review_team_leader_application" : "review_membership_request"; const { error } = await supabase.rpc(fn, { _id: id, _approve: approve, ...(notes[id] ? { _note: notes[id] } : {}) }); setBusy(false); if (error) return toast.error(errMsg(error)); toast.success(approve ? "Request approved" : "Request rejected with history preserved"); qc.invalidateQueries(); }
+  async function review(kind: "leader" | "membership", id: string, approve: boolean) { setBusy(true); const fn = kind === "leader" ? "review_team_leader_application" : "review_membership_request"; const { error } = await supabase.rpc(fn, { _id: id, _approve: approve, ...(notes[id] ? { _note: notes[id] } : {}) }); setBusy(false); if (error) { toast.error(errMsg(error)); return; } toast.success(approve ? "Request approved" : "Request rejected with history preserved"); qc.invalidateQueries(); }
   if (q.isLoading) return <Loading />;
   if (q.error) return <ErrorBox error={q.error} />;
   const pendingApps = q.data?.apps.filter((a) => a.status === "pending") ?? [];

@@ -19,8 +19,11 @@ import { Route as AppAccessRouteImport } from './routes/_app.access'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppAnalyticsRouteImport } from './routes/_app.analytics'
 import { Route as AppApprovalsRouteImport } from './routes/_app.approvals'
+import { Route as AppAttendanceRouteImport } from './routes/_app.attendance'
 import { Route as AppBecomeLeaderRouteImport } from './routes/_app.become-leader'
+import { Route as AppChangesRouteImport } from './routes/_app.changes'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppEvidenceRouteImport } from './routes/_app.evidence'
 import { Route as AppFeedbackRouteImport } from './routes/_app.feedback'
 import { Route as AppFinancesRouteImport } from './routes/_app.finances'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
@@ -31,6 +34,7 @@ import { Route as AppReportRouteImport } from './routes/_app.report'
 import { Route as AppReportsRouteImport } from './routes/_app.reports'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppTeamRouteImport } from './routes/_app.team'
+import { Route as AppTeamsRouteImport } from './routes/_app.teams'
 import { Route as AppTopEarnersRouteImport } from './routes/_app.top-earners'
 import { Route as AppPeopleIdRouteImport } from './routes/_app.people.$id'
 import { Route as AppReportsIdRouteImport } from './routes/_app.reports.$id'
@@ -84,14 +88,29 @@ const AppApprovalsRoute = AppApprovalsRouteImport.update({
   path: '/approvals',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAttendanceRoute = AppAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppBecomeLeaderRoute = AppBecomeLeaderRouteImport.update({
   id: '/become-leader',
   path: '/become-leader',
   getParentRoute: () => AppRoute,
 } as any)
+const AppChangesRoute = AppChangesRouteImport.update({
+  id: '/changes',
+  path: '/changes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEvidenceRoute = AppEvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFeedbackRoute = AppFeedbackRouteImport.update({
@@ -144,6 +163,11 @@ const AppTeamRoute = AppTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTeamsRoute = AppTeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTopEarnersRoute = AppTopEarnersRouteImport.update({
   id: '/top-earners',
   path: '/top-earners',
@@ -170,8 +194,11 @@ export interface FileRoutesByFullPath {
   '/activity': typeof AppActivityRoute
   '/analytics': typeof AppAnalyticsRoute
   '/approvals': typeof AppApprovalsRoute
+  '/attendance': typeof AppAttendanceRoute
   '/become-leader': typeof AppBecomeLeaderRoute
+  '/changes': typeof AppChangesRoute
   '/dashboard': typeof AppDashboardRoute
+  '/evidence': typeof AppEvidenceRoute
   '/feedback': typeof AppFeedbackRoute
   '/finances': typeof AppFinancesRoute
   '/notifications': typeof AppNotificationsRoute
@@ -182,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRouteWithChildren
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
+  '/teams': typeof AppTeamsRoute
   '/top-earners': typeof AppTopEarnersRoute
   '/people/$id': typeof AppPeopleIdRoute
   '/reports/$id': typeof AppReportsIdRoute
@@ -196,8 +224,11 @@ export interface FileRoutesByTo {
   '/activity': typeof AppActivityRoute
   '/analytics': typeof AppAnalyticsRoute
   '/approvals': typeof AppApprovalsRoute
+  '/attendance': typeof AppAttendanceRoute
   '/become-leader': typeof AppBecomeLeaderRoute
+  '/changes': typeof AppChangesRoute
   '/dashboard': typeof AppDashboardRoute
+  '/evidence': typeof AppEvidenceRoute
   '/feedback': typeof AppFeedbackRoute
   '/finances': typeof AppFinancesRoute
   '/notifications': typeof AppNotificationsRoute
@@ -208,6 +239,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRouteWithChildren
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
+  '/teams': typeof AppTeamsRoute
   '/top-earners': typeof AppTopEarnersRoute
   '/people/$id': typeof AppPeopleIdRoute
   '/reports/$id': typeof AppReportsIdRoute
@@ -224,8 +256,11 @@ export interface FileRoutesById {
   '/_app/activity': typeof AppActivityRoute
   '/_app/analytics': typeof AppAnalyticsRoute
   '/_app/approvals': typeof AppApprovalsRoute
+  '/_app/attendance': typeof AppAttendanceRoute
   '/_app/become-leader': typeof AppBecomeLeaderRoute
+  '/_app/changes': typeof AppChangesRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/evidence': typeof AppEvidenceRoute
   '/_app/feedback': typeof AppFeedbackRoute
   '/_app/finances': typeof AppFinancesRoute
   '/_app/notifications': typeof AppNotificationsRoute
@@ -236,6 +271,7 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRouteWithChildren
   '/_app/settings': typeof AppSettingsRoute
   '/_app/team': typeof AppTeamRoute
+  '/_app/teams': typeof AppTeamsRoute
   '/_app/top-earners': typeof AppTopEarnersRoute
   '/_app/people/$id': typeof AppPeopleIdRoute
   '/_app/reports/$id': typeof AppReportsIdRoute
@@ -252,8 +288,11 @@ export interface FileRouteTypes {
     | '/activity'
     | '/analytics'
     | '/approvals'
+    | '/attendance'
     | '/become-leader'
+    | '/changes'
     | '/dashboard'
+    | '/evidence'
     | '/feedback'
     | '/finances'
     | '/notifications'
@@ -264,6 +303,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/team'
+    | '/teams'
     | '/top-earners'
     | '/people/$id'
     | '/reports/$id'
@@ -278,8 +318,11 @@ export interface FileRouteTypes {
     | '/activity'
     | '/analytics'
     | '/approvals'
+    | '/attendance'
     | '/become-leader'
+    | '/changes'
     | '/dashboard'
+    | '/evidence'
     | '/feedback'
     | '/finances'
     | '/notifications'
@@ -290,6 +333,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/team'
+    | '/teams'
     | '/top-earners'
     | '/people/$id'
     | '/reports/$id'
@@ -305,8 +349,11 @@ export interface FileRouteTypes {
     | '/_app/activity'
     | '/_app/analytics'
     | '/_app/approvals'
+    | '/_app/attendance'
     | '/_app/become-leader'
+    | '/_app/changes'
     | '/_app/dashboard'
+    | '/_app/evidence'
     | '/_app/feedback'
     | '/_app/finances'
     | '/_app/notifications'
@@ -317,6 +364,7 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/settings'
     | '/_app/team'
+    | '/_app/teams'
     | '/_app/top-earners'
     | '/_app/people/$id'
     | '/_app/reports/$id'
@@ -403,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppApprovalsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/attendance': {
+      id: '/_app/attendance'
+      path: '/attendance'
+      fullPath: '/attendance'
+      preLoaderRoute: typeof AppAttendanceRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/become-leader': {
       id: '/_app/become-leader'
       path: '/become-leader'
@@ -410,11 +465,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBecomeLeaderRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/changes': {
+      id: '/_app/changes'
+      path: '/changes'
+      fullPath: '/changes'
+      preLoaderRoute: typeof AppChangesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/evidence': {
+      id: '/_app/evidence'
+      path: '/evidence'
+      fullPath: '/evidence'
+      preLoaderRoute: typeof AppEvidenceRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/feedback': {
@@ -487,6 +556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/teams': {
+      id: '/_app/teams'
+      path: '/teams'
+      fullPath: '/teams'
+      preLoaderRoute: typeof AppTeamsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/top-earners': {
       id: '/_app/top-earners'
       path: '/top-earners'
@@ -540,8 +616,11 @@ interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppAnalyticsRoute: typeof AppAnalyticsRoute
   AppApprovalsRoute: typeof AppApprovalsRoute
+  AppAttendanceRoute: typeof AppAttendanceRoute
   AppBecomeLeaderRoute: typeof AppBecomeLeaderRoute
+  AppChangesRoute: typeof AppChangesRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppEvidenceRoute: typeof AppEvidenceRoute
   AppFeedbackRoute: typeof AppFeedbackRoute
   AppFinancesRoute: typeof AppFinancesRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -552,6 +631,7 @@ interface AppRouteChildren {
   AppReportsRoute: typeof AppReportsRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRoute
   AppTeamRoute: typeof AppTeamRoute
+  AppTeamsRoute: typeof AppTeamsRoute
   AppTopEarnersRoute: typeof AppTopEarnersRoute
 }
 
@@ -560,8 +640,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppAnalyticsRoute: AppAnalyticsRoute,
   AppApprovalsRoute: AppApprovalsRoute,
+  AppAttendanceRoute: AppAttendanceRoute,
   AppBecomeLeaderRoute: AppBecomeLeaderRoute,
+  AppChangesRoute: AppChangesRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppEvidenceRoute: AppEvidenceRoute,
   AppFeedbackRoute: AppFeedbackRoute,
   AppFinancesRoute: AppFinancesRoute,
   AppNotificationsRoute: AppNotificationsRoute,
@@ -572,6 +655,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsRoute: AppReportsRouteWithChildren,
   AppSettingsRoute: AppSettingsRoute,
   AppTeamRoute: AppTeamRoute,
+  AppTeamsRoute: AppTeamsRoute,
   AppTopEarnersRoute: AppTopEarnersRoute,
 }
 

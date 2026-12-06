@@ -33,6 +33,7 @@ function Dashboard() {
   const today = todayISO();
   const since30 = daysAgoISO(29);
   const currency = settings.data?.reporting_currency ?? "GBP";
+  const rates = (settings.data?.exchange_rates ?? {}) as Record<string, number>;
   const orders = useOrders({ userIds: ready ? ids : undefined, since: since30 });
   const reports = useReports({ userIds: ready ? ids : undefined, since: since30 });
   const balances = useBalances(me.id);
@@ -46,6 +47,30 @@ function Dashboard() {
       return data ?? [];
     },
   });
+  const oversight = useQuery({
+    queryKey: ["dashboard-oversight"],
+    enabled: me.isSuper,
+    queryFn: async () => {
+      const [roles, apps, memberships, balances, evidence] = await Promise.all([
+        supabase.from("user_roles").select("role"),
+        supabase.from("team_leader_applications").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        supabase.from("team_membership_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        supabase.rpc("member_balances"),
+        supabase.from("scouting_evidence").select("id", { count: "exact", head: true }).eq("review_status", "unreviewed"),
+      ]);
+      if (roles.error || apps.error || memberships.error || balances.error || evidence.error) throw roles.error ?? apps.error ?? memberships.error ?? balances.error ?? evidence.error;
+      const rows = balances.data ?? [];
+      return {
+        leaders: (roles.data ?? []).filter((r) => r.role === "admin").length,
+        applications: apps.count ?? 0,
+        memberships: memberships.count ?? 0,
+        available: rows.reduce((a, b) => a + b.available, 0),
+        outstanding: rows.reduce((a, b) => a + b.outstanding, 0),
+        pendingTransactions: rows.reduce((a, b) => a + b.pending_count, 0),
+        evidence: evidence.count ?? 0,
+      };
+    },
+  });
 
   if (!ready || orders.isLoading || reports.isLoading) return <Loading />;
   if (orders.error || reports.error) return <ErrorBox error={orders.error ?? reports.error} />;
@@ -55,19 +80,19 @@ function Dashboard() {
   const todaysOrders = (todayOrders.data ?? []).filter((o) => o.order_date === today);
   const todaysReports = (todayReports.data ?? []).filter((r) => r.report_date === today);
   const myReport = todaysReports.find((r) => r.user_id === me.id);
-  const todayValue = orderValue(todaysOrders, currency);
+  const todayValue = orderValue(todaysOrders, currency, rates);
   const completed = todaysOrders.filter((o) => o.status === "completed").length;
   const scouting = myReport?.prospects_scouted ?? 0;
   const manager = me.isSuper || me.isAdmin;
   const memberCount = manager ? ids?.length ?? 0 : 1;
   const outstandingReports = Math.max(0, memberCount - new Set(todaysReports.map((r) => r.user_id)).size);
-  const valueFor = (days: number) => orderValue(allOrders.filter((o) => o.order_date >= daysAgoISO(days - 1)), currency);
+  const valueFor = (days: number) => orderValue(allOrders.filter((o) => o.order_date >= daysAgoISO(days - 1)), currency, rates);
   const recentValue = valueFor(7);
-  const previousValue = orderValue(allOrders.filter((o) => o.order_date >= daysAgoISO(13) && o.order_date < daysAgoISO(6)), currency);
+  const previousValue = orderValue(allOrders.filter((o) => o.order_date >= daysAgoISO(13) && o.order_date < daysAgoISO(6)), currency, rates);
   const chart = Array.from({ length: 14 }, (_, i) => {
     const date = daysAgoISO(13 - i);
     const os = allOrders.filter((o) => o.order_date === date);
-    return { date: date.slice(5), value: orderValue(os, currency), orders: os.length };
+    return { date: date.slice(5), value: orderValue(os, currency, rates), orders: os.length };
   });
   const recentReports = [...allReports].slice(0, 6);
   const person = (id: string) => people.data?.map.get(id);
@@ -108,6 +133,16 @@ function Dashboard() {
         <StatCard label={manager ? "Reports submitted" : "Prospects scouted"} value={manager ? todaysReports.length : scouting} icon={<ClipboardList />} hint={manager ? `${outstandingReports} outstanding` : `${myReport?.prospects_contacted ?? 0} contacted · ${myReport?.replies_received ?? 0} replies`} />
         <StatCard label={manager ? "Team attendance" : "Available balance"} value={manager ? `${todaysReports.filter((r) => r.attended_office).length}/${memberCount}` : money(balances.data?.available, currency)} icon={manager ? <Users /> : <Wallet />} hint={manager ? "Present today" : `${money(balances.data?.outstanding, currency)} outstanding remittance`} />
       </div>
+
+      {me.isSuper && oversight.data && <Section title="Organisation oversight"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">{[
+        ["Active accounts", people.data?.list.filter((p) => p.account_status === "active").length ?? 0],
+        ["Team Leaders", oversight.data.leaders],
+        ["Leader applications", oversight.data.applications],
+        ["Membership requests", oversight.data.memberships],
+        ["Evidence to review", oversight.data.evidence],
+        ["Pending transactions", oversight.data.pendingTransactions],
+        ["Outstanding remittance", money(oversight.data.outstanding, currency)],
+      ].map(([l, v]) => <div key={String(l)} className="rounded-lg bg-muted/60 p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 font-display text-lg font-bold">{v}</p></div>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Section title="Order value trend" actions={<span className="text-xs text-muted-foreground">Last 14 days · {currency}</span>}>

@@ -29,20 +29,21 @@ function AnalyticsPage() {
   const orders = useOrders({ userIds: ids, since: previousSince });
   const reports = useReports({ userIds: ids, since: previousSince });
   const currency = settings.data?.reporting_currency ?? "GBP";
+  const rates = (settings.data?.exchange_rates ?? {}) as Record<string, number>;
   if (ids === undefined || orders.isLoading || reports.isLoading) return <Loading />;
   if (orders.error || reports.error) return <ErrorBox error={orders.error ?? reports.error} />;
   const currentOrders = (orders.data ?? []).filter((o) => o.order_date >= since);
   const previousOrders = (orders.data ?? []).filter((o) => o.order_date < since);
   const currentReports = (reports.data ?? []).filter((r) => r.report_date >= since);
   const previousReports = (reports.data ?? []).filter((r) => r.report_date < since);
-  const currentValue = orderValue(currentOrders, currency);
-  const previousValue = orderValue(previousOrders, currency);
+  const currentValue = orderValue(currentOrders, currency, rates);
+  const previousValue = orderValue(previousOrders, currency, rates);
   const expected = Math.max(1, days * (ids?.length || 1));
   const chart = Array.from({ length: days }, (_, i) => {
     const date = daysAgoISO(days - 1 - i);
     const os = currentOrders.filter((o) => o.order_date === date);
     const rs = currentReports.filter((r) => r.report_date === date);
-    return { date: date.slice(5), value: orderValue(os, currency), orders: os.length, completed: os.filter((o) => o.status === "completed").length, scouted: rs.reduce((a, r) => a + r.prospects_scouted, 0), contacted: rs.reduce((a, r) => a + r.prospects_contacted, 0), replies: rs.reduce((a, r) => a + r.replies_received, 0), attendance: rs.filter((r) => r.attended_office).length, reports: rs.length };
+    return { date: date.slice(5), value: orderValue(os, currency, rates), orders: os.length, completed: os.filter((o) => o.status === "completed").length, scouted: rs.reduce((a, r) => a + r.prospects_scouted, 0), contacted: rs.reduce((a, r) => a + r.prospects_contacted, 0), replies: rs.reduce((a, r) => a + r.replies_received, 0), attendance: rs.filter((r) => r.attended_office).length, reports: rs.length };
   });
   const scouted = currentReports.reduce((a, r) => a + r.prospects_scouted, 0);
   const prevScouted = previousReports.reduce((a, r) => a + r.prospects_scouted, 0);
@@ -63,7 +64,7 @@ function AnalyticsPage() {
       <Section title="Reporting consistency"><Chart data={chart} type="line" dataKey="reports" name="Reports submitted" /></Section>
     </div>
     {!currentOrders.length && !currentReports.length && <EmptyState title="No activity in this period" description="Choose a wider period or submit a daily report with orders." />}
-    <Section title="Member comparison"><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{(ids ?? []).map((id) => { const p = people.data?.map.get(id); const os = currentOrders.filter((o) => o.user_id === id); const rs = currentReports.filter((r) => r.user_id === id); return <div key={id} className="rounded-lg border p-3"><p className="font-medium">{p?.nickname ?? "Unknown member"}</p><p className="mt-1 text-sm text-muted-foreground">{os.length} orders · {money(orderValue(os, currency), currency)}</p><div className="mt-2 flex gap-3 text-xs"><span className="flex items-center gap-1"><CheckCircle2 className="size-3 text-success" />{rs.length} reports</span><span className="flex items-center gap-1"><MessageCircle className="size-3 text-chart-3" />{rs.reduce((a, r) => a + r.replies_received, 0)} replies</span></div></div>; })}</div></Section>
+    <Section title="Member comparison"><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{(ids ?? []).map((id) => { const p = people.data?.map.get(id); const os = currentOrders.filter((o) => o.user_id === id); const rs = currentReports.filter((r) => r.user_id === id); return <div key={id} className="rounded-lg border p-3"><p className="font-medium">{p?.nickname ?? "Unknown member"}</p><p className="mt-1 text-sm text-muted-foreground">{os.length} orders · {money(orderValue(os, currency, rates), currency)}</p><div className="mt-2 flex gap-3 text-xs"><span className="flex items-center gap-1"><CheckCircle2 className="size-3 text-success" />{rs.length} reports</span><span className="flex items-center gap-1"><MessageCircle className="size-3 text-chart-3" />{rs.reduce((a, r) => a + r.replies_received, 0)} replies</span></div></div>; })}</div></Section>
   </div>;
 }
 
