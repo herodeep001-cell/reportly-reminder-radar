@@ -1,5 +1,7 @@
 # Reportly remaining work
 
+- [x] Separate scouting and prospecting in report entry, saved details and report history; verified signed-in entry on desktop/mobile and all 29 existing tests. Saved details could not be browser-checked because no reports exist.
+
 - [x] Restore preview by adding every linked route.
 - [x] Build role-aware dashboards, report history/details and order delivery proof.
 - [x] Build finances, analytics, Top Earners and feedback.

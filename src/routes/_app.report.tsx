@@ -207,18 +207,16 @@ function DailyReport() {
         </div>
       </Section>
 
-      <Section title="D · Scouting and prospecting">
-        <div className="grid gap-3 sm:grid-cols-3">
+      <Section title="D · Scouting report">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Num label="Prospects scouted today" v={f.prospects_scouted} on={(v) => setF({ ...f, prospects_scouted: v })} />
-          <Num label="Prospects contacted today" v={f.prospects_contacted} on={(v) => setF({ ...f, prospects_contacted: v })} />
-          <Num label="Replies received" v={f.replies_received} on={(v) => setF({ ...f, replies_received: v })} />
         </div>
-        <div className="mt-3 space-y-1.5"><Label>Additional notes</Label><Textarea value={f.scouting_notes} onChange={(e) => setF({ ...f, scouting_notes: e.target.value })} /></div>
+        <div className="mt-3 space-y-1.5"><Label htmlFor="scouting-notes">Scouting notes</Label><Textarea id="scouting-notes" value={f.scouting_notes} onChange={(e) => setF({ ...f, scouting_notes: e.target.value })} /></div>
         <div className="mt-4 space-y-2">
           <Label>Screenshot proof (JPG, PNG or PDF) — required</Label>
           {existing.data?.evidence.map((e) => (
             <div key={e.id} className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-sm">
-              <button className="truncate underline-offset-4 hover:underline" onClick={() => openEvidence(e.file_path).catch((x) => toast.error(errMsg(x)))}>{e.file_name ?? "Screenshot"}</button>
+              <Button variant="link" size="sm" className="min-w-0 justify-start truncate px-0" onClick={() => openEvidence(e.file_path).catch((x) => toast.error(errMsg(x)))}>{e.file_name ?? "Screenshot"}</Button>
               <StatusBadge status={e.review_status} />
             </div>
           ))}
@@ -250,7 +248,14 @@ function DailyReport() {
         </div>
       </Section>
 
-      <Section title="E · Office attendance">
+      <Section title="E · Prospecting report">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Num label="Prospects contacted today" v={f.prospects_contacted} on={(v) => setF({ ...f, prospects_contacted: v })} />
+          <Num label="Replies received" v={f.replies_received} on={(v) => setF({ ...f, replies_received: v })} />
+        </div>
+      </Section>
+
+      <Section title="F · Office attendance">
         <Label>Did you attend the office today?</Label>
         <RadioGroup value={f.attended} onValueChange={(v) => setF({ ...f, attended: v })} className="mt-2 flex gap-6">
           <label className="flex items-center gap-2"><RadioGroupItem value="yes" /> Yes</label>
@@ -260,7 +265,7 @@ function DailyReport() {
       </Section>
 
       {me.isAdmin && (
-        <Section title="F · Downline performance">
+        <Section title="G · Downline performance">
           <p className="mb-3 text-xs text-muted-foreground">System figures come from your approved members' records. Manual figures are optional and labelled as such.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {([["attended", "Attended the office"], ["with_orders", "Members who received orders"], ["orders", "Orders received"], ["completed", "Orders completed"], ["submitted", "Submitted their reports"], ["missed", "Failed to submit"]] as const).map(([k, l]) => (
@@ -292,7 +297,7 @@ function DailyReport() {
 }
 
 function Num({ label: l, v, on }: { label: string; v: string; on: (v: string) => void }) {
-  return <div className="space-y-1.5"><Label>{l}</Label><Input type="number" min="0" step="1" value={v} onChange={(e) => on(e.target.value)} /></div>;
+  return <div className="space-y-1.5"><Label htmlFor={l}>{l}</Label><Input id={l} type="number" min="0" step="1" value={v} onChange={(e) => on(e.target.value)} /></div>;
 }
 
 function Sel({ value, options, onChange, raw, className }: { value: string; options: readonly string[]; onChange: (v: string) => void; raw?: boolean; className?: string }) {
