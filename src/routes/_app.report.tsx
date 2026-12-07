@@ -7,6 +7,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useRequiredMe } from "@/hooks/use-me";
+import { OrderReceiptProof, saveOrderReceipt } from "@/components/app/order-receipt-proof";
 import { useSupervisedIds } from "@/hooks/use-data";
 import { PageHeader, Section, StatusBadge, Loading } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
@@ -29,9 +30,9 @@ export const Route = createFileRoute("/_app/report")({
 type Report = Tables<"daily_reports">;
 interface DraftOrder {
   key: string; client_name: string; service: string; amount: string; currency: string;
-  payment_method: (typeof PAYMENT_METHODS)[number]; payment_status: (typeof PAYMENT_STATUSES)[number]; status: (typeof ORDER_STATUSES)[number]; notes: string;
+  payment_method: (typeof PAYMENT_METHODS)[number]; payment_status: (typeof PAYMENT_STATUSES)[number]; status: (typeof ORDER_STATUSES)[number]; notes: string; receipt: File | null;
 }
-const blankOrder = (cur: string): DraftOrder => ({ key: Math.random().toString(36).slice(2), client_name: "", service: "", amount: "", currency: cur, payment_method: "bank_transfer", payment_status: "unpaid", status: "new", notes: "" });
+const blankOrder = (cur: string): DraftOrder => ({ key: Math.random().toString(36).slice(2), client_name: "", service: "", amount: "", currency: cur, payment_method: "bank_transfer", payment_status: "unpaid", status: "new", notes: "", receipt: null });
 
 function DailyReport() {
   const me = useRequiredMe();
@@ -137,12 +138,13 @@ function DailyReport() {
         const { error } = await supabase.from("scouting_evidence").insert({ report_id: rid, user_id: me.id, file_path: path, file_name: file.name, authenticity_confirmed: true });
         if (error) throw error;
       }
-      if (orders.length) {
-        const { error } = await supabase.from("orders").insert(orders.map((o) => ({
+      for (const o of orders) {
+        const { data, error } = await supabase.from("orders").insert({
           user_id: me.id, report_id: rid, order_date: date, client_name: o.client_name.trim(), service: o.service.trim(), amount: Number(o.amount),
           currency: o.currency, payment_method: o.payment_method, payment_status: o.payment_status, status: o.status, notes: o.notes || null,
-        })));
+        }).select("id").single();
         if (error) throw error;
+        if (o.receipt) await saveOrderReceipt(data.id, me.id, o.receipt);
       }
       toast.success(report ? "Report updated — change history saved" : "Report submitted");
       qc.invalidateQueries();
@@ -176,7 +178,7 @@ function DailyReport() {
             {existingOrders.map((o) => (
               <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2">
                 <span className="min-w-0 truncate">{o.client_name} · {o.service}</span>
-                <span className="flex items-center gap-2"><StatusBadge status={o.status} /><b>{money(o.amount, o.currency)}</b></span>
+                <span className="flex items-center gap-2"><StatusBadge status={o.status} /><b>{money(o.amount, o.currency)}</b></span><div className="w-full"><OrderReceiptProof orderId={o.id} userId={me.id} /></div>
               </div>
             ))}
             <p className="text-xs text-muted-foreground">Change statuses and add delivery proof on the <Link to="/orders" className="underline">Orders</Link> page.</p>
@@ -195,6 +197,7 @@ function DailyReport() {
               <Sel value={o.payment_status} options={PAYMENT_STATUSES} onChange={(v) => upd(i, { payment_status: v as DraftOrder["payment_status"] })} />
               <Sel value={o.status} options={ORDER_STATUSES} onChange={(v) => upd(i, { status: v as DraftOrder["status"] })} />
               <Input placeholder="Notes (optional)" value={o.notes} onChange={(e) => upd(i, { notes: e.target.value })} />
+              <div className="space-y-1.5 sm:col-span-3"><Label htmlFor={`draft-receipt-${o.key}`}>Proof of order received</Label><Input id={`draft-receipt-${o.key}`} type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => upd(i, { receipt: e.target.files?.[0] ?? null })} /></div>
               <Button variant="ghost" size="sm" onClick={() => setOrders(orders.filter((_, j) => j !== i))}><Trash2 className="size-4" /> Remove</Button>
             </div>
           ))}

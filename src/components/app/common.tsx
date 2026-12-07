@@ -1,3 +1,4 @@
+import { ROLE_LABELS } from "@/lib/account-roles";
 import type { ReactNode } from "react";
 import { Download, Inbox, Loader2, TrendingDown, TrendingUp } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -195,7 +196,7 @@ export function ExportMenu({ rows, name, disabled }: { rows: () => Record<string
 }
 
 export function RoleBadge({ role }: { role: string }) {
-  const map: Record<string, string> = { super_admin: "Super Admin", admin: "Team Leader", member: "Member" };
+  const map: Record<string, string> = ROLE_LABELS;
   return (
     <Badge variant="outline" className={cn(role === "super_admin" ? "border-primary/30 bg-primary text-primary-foreground" : role === "admin" ? "border-success/30 bg-accent text-accent-foreground" : "")}>
       {map[role] ?? role}

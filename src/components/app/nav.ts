@@ -1,4 +1,4 @@
-import { Activity, BarChart3, Bell, ClipboardCheck, ClipboardList, FileClock, FileText, Gauge, Image, MessageSquare, Settings, ShieldCheck, ShoppingBag, Trophy, UserCircle, UserCheck, Users, UsersRound, Wallet, Crown } from "lucide-react";
+import { Activity, BarChart3, Bell, ClipboardCheck, ClipboardList, FileText, Gauge, Image, MessageSquare, Settings, ShieldCheck, ShoppingBag, Trophy, UserCircle, UserCheck, Users, UsersRound, Wallet, Crown } from "lucide-react";
 import type { Role } from "@/hooks/use-me";
 
 export interface NavItem { to: string; label: string; icon: typeof Gauge; roles?: Role[] }
@@ -10,7 +10,6 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { to: "/dashboard", label: "Dashboard", icon: Gauge },
       { to: "/report", label: "Daily Report", icon: ClipboardList },
       { to: "/reports", label: "Report History", icon: FileText },
-      { to: "/changes", label: "Report Changes", icon: FileClock },
       { to: "/orders", label: "Orders", icon: ShoppingBag },
       { to: "/finances", label: "Finances", icon: Wallet },
     ],

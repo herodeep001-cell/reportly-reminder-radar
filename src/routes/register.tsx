@@ -62,7 +62,7 @@ function Register() {
     );
 
   return (
-    <AuthShell title="Create your account" subtitle="Every new account starts as a Member." wide>
+    <AuthShell title="Create your account" subtitle="New accounts start as Ordinary Users." wide>
       <form onSubmit={submit} className="space-y-4">
         <div className="flex items-center gap-4">
           <PersonAvatar name={f.legal_name || "?"} src={avatar} className="size-14" />
@@ -76,7 +76,7 @@ function Register() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5"><Label>Legal full name</Label><Input required value={f.legal_name} onChange={set("legal_name")} placeholder="As on your ID" /></div>
-          <div className="space-y-1.5"><Label>Nickname</Label><Input required value={f.nickname} onChange={set("nickname")} placeholder="Shown on Top Earners" /></div>
+          <div className="space-y-1.5"><Label>Nickname</Label><Input required value={f.nickname} onChange={set("nickname")} placeholder="Nickname" /></div>
         </div>
         <div className="space-y-1.5"><Label>Email (Gmail)</Label><Input type="email" required value={f.email} onChange={set("email")} /></div>
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, FileClock, Flag, Paperclip } from "lucide-react";
+import { ReportThread } from "@/components/app/report-thread";
+import { OrderReceiptProof } from "@/components/app/order-receipt-proof";
+import { ArrowLeft, Flag, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { usePeople, useRequiredMe } from "@/hooks/use-me";
 import { EmptyState, ErrorBox, Loading, PageHeader, PersonChip, Section, StatusBadge } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { errMsg, fmtDateTime, label } from "@/lib/format";
+import { errMsg, fmtDateTime } from "@/lib/format";
 import { openEvidence } from "@/lib/storage";
 
 export const Route = createFileRoute("/_app/reports/$id")({
@@ -80,6 +82,7 @@ function ReportDetail() {
     </div>
     <Section title="Office attendance"><p className="text-lg font-semibold">{r.attended_office ? "Attended the office" : "Did not attend"}</p>{r.absence_reason && <p className="mt-2 text-sm text-muted-foreground"><b>Reason:</b> {r.absence_reason}</p>}<p className="mt-4 whitespace-pre-wrap text-sm text-muted-foreground"><b className="text-foreground">General notes:</b><br />{r.general_notes || "None"}</p></Section>
     <Section title={`Orders in this report · ${orders.length}`}>{orders.length ? <div className="space-y-2">{orders.map((o) => <Link to="/orders" key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm hover:bg-muted/50"><span><b>{o.client_name}</b> · {o.service}</span><span className="flex items-center gap-2"><StatusBadge status={o.status} /><b>{o.amount.toFixed(2)} {o.currency}</b></span></Link>)}</div> : <EmptyState title="No orders attached" />}</Section>
+    {orders.length > 0 && <Section title="Proof of orders received"><div className="space-y-4">{orders.map((o) => <div key={o.id}><p className="mb-2 text-sm font-medium">{o.client_name} · {o.service}</p><OrderReceiptProof orderId={o.id} userId={o.user_id} readOnly /></div>)}</div></Section>}
     <Section title={`Scouting evidence · ${evidence.length}`}>
       {manager && <div className="mb-3"><Textarea placeholder="Review note (also used when flagging this report)" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} /></div>}
       {evidence.length ? <div className="space-y-2">{evidence.map((e) => <div key={e.id} className="flex flex-wrap items-center gap-2 rounded-md border p-3"><Button variant="ghost" size="sm" className="min-w-0 flex-1 justify-start" onClick={() => openEvidence(e.file_path).catch((x) => toast.error(errMsg(x)))}><Paperclip className="size-4" /><span className="truncate">{e.file_name}</span></Button><StatusBadge status={e.review_status} />{manager && <><Button size="sm" variant="outline" disabled={busy} onClick={() => reviewEvidence(e.id, "approved")}>Approve</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => reviewEvidence(e.id, "suspicious")}>Flag</Button></>}</div>)}</div> : <EmptyState title="No evidence attached" />}
@@ -87,6 +90,6 @@ function ReportDetail() {
     </Section>
     {!manager && <Section title="Request a correction"><p className="mb-3 text-sm text-muted-foreground">Explain what needs to change. Your request and the original report are preserved.</p><Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="What should be corrected, and why?" /><Button className="mt-3" disabled={!message.trim() || busy} onClick={requestCorrection}>Send correction request</Button></Section>}
     {corrections.length > 0 && <Section title="Correction requests"><div className="space-y-3">{corrections.map((c) => <div key={c.id} className="rounded-md border p-3"><div className="flex justify-between gap-2"><p className="text-sm font-medium">{c.requester_name}</p><StatusBadge status={c.status} /></div><p className="mt-1 text-sm">{c.message}</p><p className="mt-1 text-xs text-muted-foreground">{fmtDateTime(c.created_at)}</p></div>)}</div></Section>}
-    <Section title={`Permanent change history · ${changes.length} field changes`}><div className="mb-4 flex gap-2 text-xs text-muted-foreground"><FileClock className="size-4" />{versions.length} saved versions. Earlier versions cannot be deleted or overwritten.</div>{changes.length ? <div className="space-y-3">{changes.map((c) => <div key={c.id} className="rounded-md border p-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><b>{label(c.field)}</b><span className="text-xs text-muted-foreground">v{c.version} · {fmtDateTime(c.created_at)}</span></div><p className="mt-2 grid gap-1 sm:grid-cols-2"><span className="rounded bg-destructive/5 p-2"><b>Before:</b> {c.old_value || "—"}</span><span className="rounded bg-success/5 p-2"><b>After:</b> {c.new_value || "—"}</span></p><p className="mt-2 text-xs text-muted-foreground">{c.editor_name} · Reason: {c.reason || "Not recorded"}</p></div>)}</div> : <EmptyState title="No changes recorded" description="This report is still at its original submitted version." />}</Section>
+    <Section title={`Report history · ${versions.length} versions`}><ReportThread submittedAt={r.submitted_at} changes={changes} /></Section>
   </div>;
 }

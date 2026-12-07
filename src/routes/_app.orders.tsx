@@ -7,6 +7,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { usePeople, useRequiredMe } from "@/hooks/use-me";
+import { OrderReceiptProof } from "@/components/app/order-receipt-proof";
 import { useOrders, useSupervisedIds } from "@/hooks/use-data";
 import { EmptyState, ErrorBox, ExportMenu, Loading, PageHeader, PersonChip, Section, StatusBadge } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ function OrderDialog({ order, onClose }: { order: Order; onClose: () => void }) 
   const [remark, setRemark] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
-  const q = useQuery({ queryKey: ["order-detail", order.id], queryFn: async () => { const [history, evidence] = await Promise.all([supabase.from("order_status_history").select("*").eq("order_id", order.id).order("created_at", { ascending: false }), supabase.from("delivery_evidence").select("*").eq("order_id", order.id).order("created_at", { ascending: false })]); return { history: history.data ?? [], evidence: evidence.data ?? [] }; } });
+  const q = useQuery({ queryKey: ["order-detail", order.id], queryFn: async () => { const [history, evidence] = await Promise.all([supabase.from("order_status_history").select("*").eq("order_id", order.id).order("created_at", { ascending: false }), supabase.from("delivery_evidence").select("*").eq("order_id", order.id).eq("evidence_kind", "delivery").order("created_at", { ascending: false })]); return { history: history.data ?? [], evidence: evidence.data ?? [] }; } });
 
   async function saveStatus() {
     setBusy(true);
@@ -79,6 +80,7 @@ function OrderDialog({ order, onClose }: { order: Order; onClose: () => void }) 
   }
   return <Dialog open onOpenChange={(v) => !v && onClose()}><DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{order.client_name} · {order.service}</DialogTitle><DialogDescription>{money(order.amount, order.currency)} · ordered {fmtDate(order.order_date)}</DialogDescription></DialogHeader>
     <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1.5"><Label>Fulfilment status</Label><Select value={status} onValueChange={(v) => setStatus(v as Order["status"])}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{ORDER_STATUSES.map((s) => <SelectItem key={s} value={s}>{label(s)}</SelectItem>)}</SelectContent></Select></div><div className="space-y-1.5"><Label>Payment status</Label><Select value={payment} onValueChange={(v) => setPayment(v as Order["payment_status"])}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{PAYMENT_STATUSES.map((s) => <SelectItem key={s} value={s}>{label(s)}</SelectItem>)}</SelectContent></Select></div></div><Button disabled={busy || (status === order.status && payment === order.payment_status)} onClick={saveStatus}>Save status changes</Button>
+    <Section title="Proof of order received"><OrderReceiptProof orderId={order.id} userId={order.user_id} /></Section>
     <Section title="Proof of delivery"><div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1.5"><Label>Delivery date</Label><Input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} /></div><div className="space-y-1.5"><Label>Proof file (required)</Label><Input type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div><div className="space-y-1.5"><Label>Delivery description</Label><Input value={description} onChange={(e) => setDescription(e.target.value)} /></div><div className="space-y-1.5"><Label>Client remark</Label><Input value={remark} onChange={(e) => setRemark(e.target.value)} /></div></div><Textarea className="mt-3" placeholder="Additional notes" value={notes} onChange={(e) => setNotes(e.target.value)} /><Button className="mt-3" variant="outline" disabled={!file || busy} onClick={addProof}><Upload /> Upload proof</Button>
       <div className="mt-4 space-y-2">{q.data?.evidence.map((e) => <div key={e.id} className="flex items-center gap-2 rounded-md border p-2 text-sm"><Paperclip className="size-4" /><button className="min-w-0 flex-1 truncate text-left hover:underline" onClick={() => openEvidence(e.file_path).catch((x) => toast.error(errMsg(x)))}>{e.file_name}</button><span className="text-xs text-muted-foreground">{fmtDate(e.delivery_date)}</span></div>)}</div>
     </Section>

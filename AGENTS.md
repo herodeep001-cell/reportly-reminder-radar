@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Store order-receipt and delivery proof in the existing private evidence store, distinguished by evidence_kind, so order access rules stay consistent.
+- Render report edits through the shared ReportThread grouped by version under report lists; the legacy change URL redirects to report history.
+- Assign account roles through set_account_role, which verifies Super Admin authority and protects Super Admin targets atomically.
+- List routes with nested detail routes render Outlet when a detail match is active; otherwise nested navigation only changes the URL without opening details.

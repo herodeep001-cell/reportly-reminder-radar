@@ -1,5 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Fragment, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { ReportThread } from "@/components/app/report-thread";
 import { Eye, Search } from "lucide-react";
 import { z } from "zod";
 import { usePeople, useRequiredMe } from "@/hooks/use-me";
@@ -14,7 +17,7 @@ const searchSchema = z.object({ q: z.string().optional(), from: z.string().optio
 export const Route = createFileRoute("/_app/reports")({
   validateSearch: searchSchema,
   head: () => ({ meta: [{ title: "Report History — Reportly" }, { name: "description", content: "Search, filter and export authorised daily reports." }, { property: "og:title", content: "Report History — Reportly" }, { property: "og:description", content: "Daily report history and permanent change records." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  component: ReportHistory,
+  component: ReportHistoryRoute,
 });
 
 function ReportHistory() {
@@ -23,6 +26,7 @@ function ReportHistory() {
   const supervised = useSupervisedIds(me);
   const ids = me.isSuper || me.isAdmin ? supervised.data : [me.id];
   const reports = useReports({ userIds: ids, since: daysAgoISO(89) });
+  const changes = useQuery({ queryKey: ["history-changes", ids], enabled: ids !== undefined, queryFn: async () => { const { data, error } = await supabase.from("report_change_logs").select("*").in("user_id", ids?.length ? ids : ["00000000-0000-0000-0000-000000000000"]).order("version"); if (error) throw error; return data ?? []; } });
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const update = (patch: Partial<typeof search>) => navigate({ search: (prev) => ({ ...prev, ...patch }) });
@@ -43,7 +47,12 @@ function ReportHistory() {
       <Select value={search.status ?? "all"} onValueChange={(v) => update({ status: v === "all" ? undefined : v })}><SelectTrigger><SelectValue placeholder="All statuses" /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="submitted">Submitted</SelectItem><SelectItem value="late">Late</SelectItem><SelectItem value="flagged">Flagged</SelectItem></SelectContent></Select>
     </div>
     <div className="rounded-lg border bg-card">
-      {filtered.length ? <Table><TableHeader><TableRow><TableHead>Report date</TableHead><TableHead>Member</TableHead><TableHead>Scouting</TableHead><TableHead>Prospecting</TableHead><TableHead>Attendance</TableHead><TableHead>Status</TableHead><TableHead>Submitted</TableHead><TableHead /></TableRow></TableHeader><TableBody>{filtered.map((r) => { const p = people.data?.map.get(r.user_id); return <TableRow key={r.id}><TableCell className="font-medium">{r.report_date}{r.version > 1 && <span className="ml-2 text-xs text-muted-foreground">v{r.version}</span>}</TableCell><TableCell><PersonChip name={p?.nickname} sub={me.isSuper ? p?.legal_name : undefined} src={p?.avatar_url} /></TableCell><TableCell>{r.prospects_scouted} scouted</TableCell><TableCell>{r.prospects_contacted} contacted · {r.replies_received} replies</TableCell><TableCell>{r.attended_office ? "Present" : "Absent"}</TableCell><TableCell><StatusBadge status={r.status} /></TableCell><TableCell className="text-xs text-muted-foreground">{fmtDateTime(r.submitted_at)}</TableCell><TableCell><Link to="/reports/$id" params={{ id: r.id }} className="inline-flex items-center gap-1 text-sm font-medium text-success hover:underline"><Eye className="size-4" /> Open</Link></TableCell></TableRow>; })}</TableBody></Table> : <EmptyState title="No reports match" description="Try changing the dates, status or search text." />}
+      {filtered.length ? <Table><TableHeader><TableRow><TableHead>Report date</TableHead><TableHead>Member</TableHead><TableHead>Scouting</TableHead><TableHead>Prospecting</TableHead><TableHead>Attendance</TableHead><TableHead>Status</TableHead><TableHead>Submitted</TableHead><TableHead /></TableRow></TableHeader><TableBody>{filtered.map((r) => { const p = people.data?.map.get(r.user_id); return <Fragment key={r.id}><TableRow><TableCell className="font-medium">{r.report_date}{r.version > 1 && <span className="ml-2 text-xs text-muted-foreground">v{r.version}</span>}</TableCell><TableCell><PersonChip name={p?.nickname} sub={me.isSuper ? p?.legal_name : undefined} src={p?.avatar_url} /></TableCell><TableCell>{r.prospects_scouted} scouted</TableCell><TableCell>{r.prospects_contacted} contacted · {r.replies_received} replies</TableCell><TableCell>{r.attended_office ? "Present" : "Absent"}</TableCell><TableCell><StatusBadge status={r.status} /></TableCell><TableCell className="text-xs text-muted-foreground">{fmtDateTime(r.submitted_at)}</TableCell><TableCell><Link to="/reports/$id" params={{ id: r.id }} className="inline-flex items-center gap-1 text-sm font-medium text-success hover:underline"><Eye className="size-4" /> Open</Link></TableCell></TableRow><TableRow><TableCell colSpan={8} className="bg-muted/30">{changes.isLoading ? <Loading /> : changes.error ? <ErrorBox error={changes.error} /> : <ReportThread submittedAt={r.submitted_at} changes={(changes.data ?? []).filter((c) => c.report_id === r.id)} />}</TableCell></TableRow></Fragment>; })}</TableBody></Table> : <EmptyState title="No reports match" description="Try changing the dates, status or search text." />}
     </div>
   </div>;
+}
+
+function ReportHistoryRoute() {
+  const detail = useRouterState({ select: (state) => state.matches.some((match) => match.routeId === "/_app/reports/$id") });
+  return detail ? <Outlet /> : <ReportHistory />;
 }

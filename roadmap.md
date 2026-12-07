@@ -1,6 +1,11 @@
 # Reportly remaining work
 
-- [x] Separate scouting and prospecting in report entry, saved details and report history; verified signed-in entry on desktop/mobile and all 29 existing tests. Saved details could not be browser-checked because no reports exist.
+- [x] Add proof of order receipt in report entry and order management.
+- [x] Place report change threads in report history and remove separate change navigation/tab.
+- [x] Use plain nickname wording and the requested three role labels.
+- [x] Add secure Super Admin promotion controls and verify permissions and screens.
+
+- [x] Separate scouting and prospecting in report entry, saved details and report history; verified signed-in entry on desktop/mobile, saved details and regression tests.
 
 - [x] Restore preview by adding every linked route.
 - [x] Build role-aware dashboards, report history/details and order delivery proof.
@@ -9,4 +14,4 @@
 - [x] Build profile, notifications, announcements, organisation settings and activity log.
 - [x] Add change history, attendance, evidence review, team management and social sign-up relationship setup.
 - [x] Run financial-rule and all-route tests; check signed-in pages in the browser (29 tests passed).
-- [ ] Submit a real report end to end with a temporary account — blocked because test-account creation was not approved.
+- [x] Submit a report with receipt proof, edit it, and read the saved proof and history thread back with a temporary account. Verify Super Admin promotion and Admin/Ordinary User permission denials.

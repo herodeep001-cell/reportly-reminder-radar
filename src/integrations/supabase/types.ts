@@ -205,6 +205,7 @@ export type Database = {
           created_at: string
           delivery_date: string | null
           description: string | null
+          evidence_kind: string
           file_name: string | null
           file_path: string
           id: string
@@ -220,6 +221,7 @@ export type Database = {
           created_at?: string
           delivery_date?: string | null
           description?: string | null
+          evidence_kind?: string
           file_name?: string | null
           file_path: string
           id?: string
@@ -234,6 +236,7 @@ export type Database = {
           created_at?: string
           delivery_date?: string | null
           description?: string | null
+          evidence_kind?: string
           file_name?: string | null
           file_path?: string
           id?: string
@@ -1657,6 +1660,13 @@ export type Database = {
           legal_name: string
           nickname: string
         }[]
+      }
+      set_account_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
