@@ -24,7 +24,7 @@ function ReportHistory() {
   const me = useRequiredMe();
   const people = usePeople();
   const supervised = useSupervisedIds(me);
-  const ids = me.isSuper || me.isAdmin ? supervised.data : [me.id];
+  const ids = me.isSuper || me.isAdmin ? (supervised.data === undefined ? undefined : [...new Set([me.id, ...supervised.data])]) : [me.id];
   const reports = useReports({ userIds: ids, since: daysAgoISO(89) });
   const changes = useQuery({ queryKey: ["history-changes", ids], enabled: ids !== undefined, queryFn: async () => { const { data, error } = await supabase.from("report_change_logs").select("*").in("user_id", ids?.length ? ids : ["00000000-0000-0000-0000-000000000000"]).order("version"); if (error) throw error; return data ?? []; } });
   const search = Route.useSearch();
