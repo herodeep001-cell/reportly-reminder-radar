@@ -75,6 +75,7 @@ function Dashboard() {
     },
   });
 
+  if (supervised.error) return <ErrorBox error={supervised.error} />;
   if (!ready || orders.isLoading || reports.isLoading) return <Loading />;
   if (orders.error || reports.error) return <ErrorBox error={orders.error ?? reports.error} />;
 
