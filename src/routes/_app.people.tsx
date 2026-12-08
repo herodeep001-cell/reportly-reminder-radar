@@ -30,8 +30,8 @@ function PeoplePage() {
     const rel = relationships.data?.filter((r) => r.member_id === p.id).map((r) => r.entered_name).join(" ") ?? "";
     return (!search.q || `${p.legal_name} ${p.nickname} ${p.email} ${rel}`.toLowerCase().includes(search.q.toLowerCase())) && (!search.status || search.status === "all" || p.account_status === search.status);
   });
-  if (people.isLoading || roles.isLoading) return <Loading />;
-  if (people.error || roles.error) return <ErrorBox error={people.error ?? roles.error} />;
+  if (people.error || roles.error || relationships.error || teams.error) return <ErrorBox error={people.error ?? roles.error ?? relationships.error ?? teams.error} />;
+  if (people.isLoading || roles.isLoading || relationships.isLoading || teams.isLoading) return <Loading />;
   return <div>
     <PageHeader title="All Users" description="Search by legal name, nickname, email, Sponsor or Team Leader. Open an account for its complete history." actions={<ExportMenu name="reportly-users" disabled={!rows.length} rows={() => rows.map((p) => ({ ID: p.id, LegalName: p.legal_name, Nickname: p.nickname, Email: p.email, AccountStatus: p.account_status, PersonalStatus: p.personal_status, Joined: p.created_at, Roles: roles.data?.filter((r) => r.user_id === p.id).map((r) => r.role).join(", ") }))} />} />
     <div className="mb-4 grid gap-3 sm:grid-cols-3"><div className="rounded-lg border bg-card p-4"><UsersRound className="size-5 text-success" /><p className="mt-2 text-2xl font-bold">{people.data?.list.length ?? 0}</p><p className="text-xs text-muted-foreground">Registered users</p></div><div className="rounded-lg border bg-card p-4"><UserRoundCheck className="size-5 text-success" /><p className="mt-2 text-2xl font-bold">{people.data?.list.filter((p) => p.account_status === "active").length ?? 0}</p><p className="text-xs text-muted-foreground">Active accounts</p></div><div className="rounded-lg border bg-card p-4"><p className="mt-2 text-2xl font-bold">{roles.data?.filter((r) => r.role === "admin").length ?? 0}</p><p className="text-xs text-muted-foreground">Team Leaders</p></div></div>
