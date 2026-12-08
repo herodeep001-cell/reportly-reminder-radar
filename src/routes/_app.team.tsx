@@ -41,8 +41,8 @@ function TeamPage() {
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   }
   async function remove(id: string) { if (!window.confirm("End this team membership? The history will be preserved.")) return; const { error } = await supabase.rpc("end_team_membership", { _id: id }); if (error) toast.error(errMsg(error)); else { toast.success("Membership ended"); qc.invalidateQueries({ queryKey: ["teams"] }); } }
-  if (teams.isLoading || people.isLoading) return <Loading />;
-  if (teams.error) return <ErrorBox error={teams.error} />;
+  if (teams.error || people.error || requests.error) return <ErrorBox error={teams.error ?? people.error ?? requests.error} />;
+  if (teams.isLoading || people.isLoading || requests.isLoading) return <Loading />;
   return <div className="mx-auto w-full max-w-6xl space-y-8 pb-6">
     <PageHeader title="My Team" description="Your approved downline. New members require Super Admin approval before they join." actions={<Button onClick={() => setOpen(true)}><MailPlus /> Add team member</Button>} />
     <div className="grid gap-3 sm:grid-cols-3"><StatCard label="Approved members" value={members.length} /><StatCard label="Pending requests" value={requests.data?.filter((r) => r.status === "pending").length ?? 0} /><StatCard label="Available accounts" value={people.data?.list.filter((p) => p.account_status === "active").length ?? 0} hint="Visible active accounts" /></div>
