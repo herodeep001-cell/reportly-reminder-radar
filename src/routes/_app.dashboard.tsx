@@ -10,6 +10,7 @@ import { RelationshipCards } from "@/components/app/relationship-cards";
 import { Button } from "@/components/ui/button";
 import { daysAgoISO, fmtDateTime, label, money, todayISO } from "@/lib/format";
 import { orderValue } from "@/lib/finance";
+import { stillToReport } from "@/lib/team-reporting";
 
 export const Route = createFileRoute("/_app/dashboard")({
   head: () => ({ meta: [
@@ -94,8 +95,8 @@ function Dashboard() {
     const os = allOrders.filter((o) => o.order_date === date);
     return { date: date.slice(5), value: orderValue(os, currency, rates), orders: os.length };
   });
-  const reportedToday = new Set(todaysReports.map((r) => r.user_id));
-  const notReported = manager ? (ids ?? []).filter((id) => !reportedToday.has(id)) : [];
+  // A Team Leader reports too, so their own outstanding report is listed with the team's.
+  const notReported = manager ? stillToReport(me.isAdmin ? [me.id, ...(ids ?? [])] : ids ?? [], todayReports.data ?? [], today) : [];
   const recentReports = [...allReports].slice(0, 6);
   const person = (id: string) => people.data?.map.get(id);
 
@@ -156,7 +157,10 @@ function Dashboard() {
       ] as const).map(([l, v, to]) => <Link key={l} to={to} className="rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 font-display text-lg font-bold">{v}</p></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
 
       {me.isAdmin && <Section title={`Still to report today · ${notReported.length}`} actions={<Button asChild variant="ghost" size="sm"><Link to="/team">My team<ArrowRight /></Link></Button>}>
-        {notReported.length ? <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{notReported.map((id) => { const p = person(id); return <Link key={id} to="/people/$id" params={{ id }} className="rounded-lg border p-3 transition-colors hover:bg-muted/60"><PersonChip name={p?.legal_name} sub={p?.nickname} src={p?.avatar_url} /></Link>; })}</div> : <EmptyState title={memberCount ? "Everyone has reported today" : "No approved team members yet"} description={memberCount ? "All of your team's reports for today are in." : "Members appear here once their membership is approved."} />}
+        {notReported.length ? <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{notReported.map((id) => { const p = person(id); return id === me.id
+          ? <Link key={id} to="/report" search={{ date: today }} className="rounded-lg border border-primary/30 p-3 transition-colors hover:bg-muted/60"><PersonChip name="You" sub="Your own report is outstanding" src={me.profile.avatar_url} /></Link>
+          : <Link key={id} to="/people/$id" params={{ id }} className="rounded-lg border p-3 transition-colors hover:bg-muted/60"><PersonChip name={p?.legal_name} sub={p?.nickname} src={p?.avatar_url} /></Link>; })}</div> : <EmptyState title="Everyone has reported today" description="Your report and all of your team's reports for today are in." />}
+        {!memberCount && <p className="mt-3 rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">You have no approved team members yet, so nobody else can appear here. <Link to="/team" className="font-medium text-foreground underline">Add a team member</Link> — they join once the Super Admin approves the request.</p>}
       </Section>}
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">

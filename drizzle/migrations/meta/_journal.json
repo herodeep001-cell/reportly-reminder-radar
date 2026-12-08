@@ -29,6 +29,13 @@
       "when": 1796639305507,
       "tag": "0003_order_receipt_proof_and_role_assignment",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796716518673,
+      "tag": "0004_top_earners_hide_other_amounts",
+      "breakpoints": true
     }
   ]
 }
