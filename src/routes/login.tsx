@@ -22,17 +22,55 @@ function Login() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    nav({ to: "/dashboard" });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      if (!data.session || !data.user) {
+        toast.error("Sign-in did not establish a session. Please try again.");
+        return;
+      }
+      // Confirm the account has its application profile before entering protected routes.
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (profileError) {
+        toast.error("Your credentials were accepted, but Reportly could not verify your profile. Please contact an administrator.");
+        return;
+      }
+      if (!profile) {
+        toast.error("Your login is valid, but your Reportly profile has not been provisioned. Ask an administrator to activate your account.");
+        return;
+      }
+      nav({ to: "/dashboard" });
+    } catch (error) {
+      toast.error(errMsg(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function social(p: "google" | "lovable") {
-    const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
-    if (r.error) toast.error(errMsg(r.error));
-    else if (!r.redirected) nav({ to: "/dashboard" });
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
+      if (r.error) toast.error(errMsg(r.error));
+      else if (!r.redirected) nav({ to: "/dashboard" });
+    } catch (error) {
+      toast.error(errMsg(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -53,8 +91,8 @@ function Login() {
       </form>
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
       <div className="grid gap-2 sm:grid-cols-2">
-        <Button variant="outline" onClick={() => social("google")}>Continue with Google</Button>
-        <Button variant="outline" onClick={() => social("lovable")}>Continue with Lovable</Button>
+        <Button variant="outline" disabled={busy} onClick={() => social("google")}>{busy ? "Connecting…" : "Continue with Google"}</Button>
+        <Button variant="outline" disabled={busy} onClick={() => social("lovable")}>{busy ? "Connecting…" : "Continue with Lovable"}</Button>
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New to Reportly? <Link to="/register" className="font-medium text-foreground underline-offset-4 hover:underline">Create an account</Link>
