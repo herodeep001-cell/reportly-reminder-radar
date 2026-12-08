@@ -31,25 +31,33 @@ function Register() {
     if (f.password.length < 8) { toast.error("Password must be at least 8 characters"); return; }
     if (f.password !== f.confirm) { toast.error("Passwords do not match"); return; }
     setBusy(true);
-    const { error } = await supabase.auth.signUp({
-      email: f.email.trim(),
-      password: f.password,
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: {
-          legal_name: f.legal_name.trim(),
-          nickname: f.nickname.trim(),
-          sponsor_name: sponsor.name.trim(),
-          sponsor_user_id: sponsor.userId,
-          team_leader_name: leader.name.trim(),
-          team_leader_user_id: leader.userId,
-          pending_avatar: avatar,
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: f.email.trim().toLowerCase(),
+        password: f.password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: {
+            legal_name: f.legal_name.trim(),
+            nickname: f.nickname.trim(),
+            sponsor_name: sponsor.name.trim(),
+            sponsor_user_id: sponsor.userId,
+            team_leader_name: leader.name.trim(),
+            team_leader_user_id: leader.userId,
+            pending_avatar: avatar,
+          },
         },
-      },
-    });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    setDone(true);
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      setDone(true);
+    } catch (error) {
+      toast.error(errMsg(error));
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (done)
