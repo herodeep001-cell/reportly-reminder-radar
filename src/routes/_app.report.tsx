@@ -162,7 +162,7 @@ function DailyReport() {
   if (existing.error) return <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">Unable to load this report. Please retry. {existing.error instanceof Error ? existing.error.message : ""}</div>;
 
   return (
-    <div className="space-y-7">
+    <div className="mx-auto w-full max-w-5xl space-y-8 pb-6">
       <PageHeader
         title="Daily Report"
         description={report ? `Submitted ${fmtDateTime(report.submitted_at)} · version ${report.version}` : "Fill in every section, then submit before the deadline."}
@@ -291,7 +291,7 @@ function DailyReport() {
         {report && <div className="mt-3 space-y-1.5"><Label>Reason for this change (required when editing)</Label><Input value={f.edit_reason} onChange={(e) => setF({ ...f, edit_reason: e.target.value })} /></div>}
       </Section>
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-border/70 bg-background/90 px-4 py-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-background/95 px-4 py-4 shadow-[0_-8px_24px_-18px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:-mx-6 sm:px-6">
         {!ready && <p className="text-xs text-muted-foreground">Complete every required field, add proof and tick the confirmation to submit.</p>}
         <Button onClick={submit} disabled={!ready || busy}>{busy ? "Saving…" : report ? "Save changes" : "Submit report"}</Button>
       </div>
