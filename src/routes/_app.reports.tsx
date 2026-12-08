@@ -36,8 +36,8 @@ function ReportHistory() {
     return (!search.q || hay.includes(search.q.toLowerCase())) && (!search.from || r.report_date >= search.from) && (!search.to || r.report_date <= search.to) && (!search.status || search.status === "all" || r.status === search.status);
   }), [reports.data, people.data, search]);
 
-  if (reports.isLoading || people.isLoading || ids === undefined) return <Loading />;
-  if (reports.error) return <ErrorBox error={reports.error} />;
+  if (reports.error || people.error || supervised.error) return <ErrorBox error={reports.error ?? people.error ?? supervised.error} />;
+  if (reports.isLoading || people.isLoading || supervised.isLoading || ids === undefined) return <Loading />;
   return <div>
     <PageHeader title={me.isSuper ? "All Reports" : me.isAdmin ? "Team Reports" : "Report History"} description="Search submitted reports and open any record to see its permanent change history." actions={<ExportMenu name="reportly-reports" disabled={!filtered.length} rows={() => filtered.map((r) => ({ Date: r.report_date, Member: people.data?.map.get(r.user_id)?.legal_name, Status: r.status, Late: r.is_late, Scouted: r.prospects_scouted, Contacted: r.prospects_contacted, Replies: r.replies_received, Attended: r.attended_office, Submitted: r.submitted_at, Version: r.version }))} />} />
     <div className="mb-5 grid gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
