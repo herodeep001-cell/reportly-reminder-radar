@@ -47,12 +47,14 @@ function DailyReport() {
   const existing = useQuery({
     queryKey: ["my-report", me.id, date],
     queryFn: async () => {
-      const { data: r, error: reportError } = await supabase.from("daily_reports").select("*").eq("user_id", me.id).eq("report_date", date).maybeSingle();\n      if (reportError) throw reportError;
+      const { data: r, error: reportError } = await supabase.from("daily_reports").select("*").eq("user_id", me.id).eq("report_date", date).maybeSingle();
+      if (reportError) throw reportError;
       const [ev, ord] = await Promise.all([
         r ? supabase.from("scouting_evidence").select("*").eq("report_id", r.id).order("created_at") : Promise.resolve({ data: [] as Tables<"scouting_evidence">[], error: null }),
         supabase.from("orders").select("*").eq("user_id", me.id).eq("order_date", date).order("created_at"),
       ]);
-      if (ev.error || ord.error) throw ev.error ?? ord.error;\n      return { report: r as Report | null, evidence: ev.data ?? [], orders: ord.data ?? [] };
+      if (ev.error || ord.error) throw ev.error ?? ord.error;
+      return { report: r as Report | null, evidence: ev.data ?? [], orders: ord.data ?? [] };
     },
   });
 
@@ -93,7 +95,8 @@ function DailyReport() {
         supabase.from("daily_reports").select("user_id, attended_office").in("user_id", ids).eq("report_date", date),
         supabase.from("orders").select("user_id, status").in("user_id", ids).eq("order_date", date),
       ]);
-      if (repResult.error || orderResult.error) throw repResult.error ?? orderResult.error;\n      const r = repResult.data ?? [], o = orderResult.data ?? [];
+      if (repResult.error || orderResult.error) throw repResult.error ?? orderResult.error;
+      const r = repResult.data ?? [], o = orderResult.data ?? [];
       return {
         members: team.data!.length,
         attended: r.filter((x) => x.attended_office).length,
@@ -155,7 +158,8 @@ function DailyReport() {
     }
   }
 
-  if (existing.isLoading) return <Loading text="Loading your report…" />;\n  if (existing.error) return <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">Unable to load this report. Please retry. {existing.error instanceof Error ? existing.error.message : ""}</div>;
+  if (existing.isLoading) return <Loading text="Loading your report…" />;
+  if (existing.error) return <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">Unable to load this report. Please retry. {existing.error instanceof Error ? existing.error.message : ""}</div>;
 
   return (
     <div className="space-y-7">
