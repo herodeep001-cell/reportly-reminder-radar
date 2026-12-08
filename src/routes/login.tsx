@@ -30,6 +30,14 @@ function Login() {
   }
 
   async function social(p: "google" | "lovable") {
+    if (p === "google") {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/dashboard` },
+      });
+      if (error) toast.error(errMsg(error));
+      return;
+    }
     const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
     if (r.error) toast.error(errMsg(r.error));
     else if (!r.redirected) nav({ to: "/dashboard" });
