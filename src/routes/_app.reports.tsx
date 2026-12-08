@@ -33,7 +33,7 @@ function ReportHistory() {
   const filtered = useMemo(() => (reports.data ?? []).filter((r) => {
     const p = people.data?.map.get(r.user_id);
     const hay = `${p?.legal_name ?? ""} ${p?.nickname ?? ""} ${r.report_date} ${r.id}`.toLowerCase();
-    return (!search.q || hay.includes(search.q.toLowerCase())) && (!search.from || r.report_date >= search.from) && (!search.to || r.report_date <= search.to) && (!search.status || search.status === "all" || r.status === search.status);
+    return (!search.q || hay.includes(search.q.toLowerCase())) && (!search.from || r.report_date >= search.from) && (!search.to || r.report_date <= search.to) && (!search.status || search.status === "all" || (search.status === "late" ? r.is_late : r.status === search.status));
   }), [reports.data, people.data, search]);
 
   if (reports.error || people.error || supervised.error) return <ErrorBox error={reports.error ?? people.error ?? supervised.error} />;
