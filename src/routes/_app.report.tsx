@@ -47,12 +47,12 @@ function DailyReport() {
   const existing = useQuery({
     queryKey: ["my-report", me.id, date],
     queryFn: async () => {
-      const { data: r } = await supabase.from("daily_reports").select("*").eq("user_id", me.id).eq("report_date", date).maybeSingle();
+      const { data: r, error: reportError } = await supabase.from("daily_reports").select("*").eq("user_id", me.id).eq("report_date", date).maybeSingle();\n      if (reportError) throw reportError;
       const [ev, ord] = await Promise.all([
         r ? supabase.from("scouting_evidence").select("*").eq("report_id", r.id).order("created_at") : Promise.resolve({ data: [] as Tables<"scouting_evidence">[] }),
         supabase.from("orders").select("*").eq("user_id", me.id).eq("order_date", date).order("created_at"),
       ]);
-      return { report: r as Report | null, evidence: ev.data ?? [], orders: ord.data ?? [] };
+      if (ev.error || ord.error) throw ev.error ?? ord.error;\n      return { report: r as Report | null, evidence: ev.data ?? [], orders: ord.data ?? [] };
     },
   });
 
@@ -89,7 +89,7 @@ function DailyReport() {
     enabled: me.isAdmin && !!team.data,
     queryFn: async () => {
       const ids = team.data!.length ? team.data! : ["00000000-0000-0000-0000-000000000000"];
-      const [{ data: reps }, { data: ords }] = await Promise.all([
+      const [repResult, orderResult] = await Promise.all([
         supabase.from("daily_reports").select("user_id, attended_office").in("user_id", ids).eq("report_date", date),
         supabase.from("orders").select("user_id, status").in("user_id", ids).eq("order_date", date),
       ]);
@@ -155,10 +155,10 @@ function DailyReport() {
     }
   }
 
-  if (existing.isLoading) return <Loading />;
+  if (existing.isLoading) return <Loading text="Loading your report…" />;\n  if (existing.error) return <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">Unable to load this report. Please retry. {existing.error instanceof Error ? existing.error.message : ""}</div>;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <PageHeader
         title="Daily Report"
         description={report ? `Submitted ${fmtDateTime(report.submitted_at)} · version ${report.version}` : "Fill in every section, then submit before the deadline."}
@@ -173,7 +173,7 @@ function DailyReport() {
 
       <Section title="A · Orders received">
         {existingOrders.length > 0 && (
-          <div className="mb-4 space-y-1 text-sm">
+          <div className="mb-5 space-y-2 text-sm">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Already recorded for this date</p>
             {existingOrders.map((o) => (
               <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2">
@@ -186,7 +186,7 @@ function DailyReport() {
         )}
         <div className="space-y-3">
           {orders.map((o, i) => (
-            <div key={o.key} className="grid gap-2 rounded-lg border bg-muted/30 p-3 sm:grid-cols-4">
+            <div key={o.key} className="grid gap-3 rounded-2xl border border-border/70 bg-muted/20 p-4 sm:grid-cols-4">
               <Input placeholder="Client name" value={o.client_name} onChange={(e) => upd(i, { client_name: e.target.value })} />
               <Input placeholder="Service ordered" value={o.service} onChange={(e) => upd(i, { service: e.target.value })} />
               <div className="flex gap-2">
@@ -211,20 +211,20 @@ function DailyReport() {
       </Section>
 
       <Section title="D · Scouting report">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Num label="Prospects scouted today" v={f.prospects_scouted} on={(v) => setF({ ...f, prospects_scouted: v })} />
         </div>
         <div className="mt-3 space-y-1.5"><Label htmlFor="scouting-notes">Scouting notes</Label><Textarea id="scouting-notes" value={f.scouting_notes} onChange={(e) => setF({ ...f, scouting_notes: e.target.value })} /></div>
         <div className="mt-4 space-y-2">
           <Label>Screenshot proof (JPG, PNG or PDF) — required</Label>
           {existing.data?.evidence.map((e) => (
-            <div key={e.id} className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-sm">
+            <div key={e.id} className="flex items-center justify-between gap-2 rounded-xl border-border/70 bg-card px-3 py-2.5 text-sm">
               <Button variant="link" size="sm" className="min-w-0 justify-start truncate px-0" onClick={() => openEvidence(e.file_path).catch((x) => toast.error(errMsg(x)))}>{e.file_name ?? "Screenshot"}</Button>
               <StatusBadge status={e.review_status} />
             </div>
           ))}
           {files.map((file, i) => (
-            <div key={i} className="flex items-center justify-between rounded-md border border-dashed px-3 py-1.5 text-sm">
+            <div key={i} className="flex items-center justify-between rounded-xl border border-dashed border-border/70 px-3 py-2.5 text-sm">
               <span className="truncate">{file.name}</span>
               <Button variant="ghost" size="sm" onClick={() => setFiles(files.filter((_, j) => j !== i))}><Trash2 className="size-4" /></Button>
             </div>
@@ -240,7 +240,7 @@ function DailyReport() {
             }} />
           </Label>
         </div>
-        <div className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
+        <div className="mt-4 rounded-2xl border border-warning/30 bg-warning/5 p-5 text-sm">
           <p className="flex items-center gap-2 font-bold"><AlertTriangle className="size-4" /> PROOF AUTHENTICITY NOTICE</p>
           <p className="mt-2">Please upload genuine screenshots of your actual scouting activities.</p>
           <p className="mt-2">AI-generated, manipulated or misleading images are not accepted as proof. Submitting false evidence may result in disciplinary action.</p>
@@ -252,7 +252,7 @@ function DailyReport() {
       </Section>
 
       <Section title="E · Prospecting report">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Num label="Prospects contacted today" v={f.prospects_contacted} on={(v) => setF({ ...f, prospects_contacted: v })} />
           <Num label="Replies received" v={f.replies_received} on={(v) => setF({ ...f, replies_received: v })} />
         </div>
@@ -270,9 +270,9 @@ function DailyReport() {
       {me.isAdmin && (
         <Section title="G · Downline performance">
           <p className="mb-3 text-xs text-muted-foreground">System figures come from your approved members' records. Manual figures are optional and labelled as such.</p>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3">
             {([["attended", "Attended the office"], ["with_orders", "Members who received orders"], ["orders", "Orders received"], ["completed", "Orders completed"], ["submitted", "Submitted their reports"], ["missed", "Failed to submit"]] as const).map(([k, l]) => (
-              <div key={k} className="rounded-md border p-3">
+              <div key={k} className="rounded-xl border-border/70 bg-card p-4">
                 <p className="text-sm font-medium">{l}</p>
                 <p className="mt-1 text-xs text-muted-foreground">System-calculated: <b className="text-foreground">{downline.data ? downline.data[k] : "…"}</b></p>
                 <Input className="mt-2" type="number" min="0" placeholder="Manual figure (optional)" value={manual[k]} onChange={(e) => setManual({ ...manual, [k]: e.target.value })} />
@@ -287,7 +287,7 @@ function DailyReport() {
         {report && <div className="mt-3 space-y-1.5"><Label>Reason for this change (required when editing)</Label><Input value={f.edit_reason} onChange={(e) => setF({ ...f, edit_reason: e.target.value })} /></div>}
       </Section>
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background/95 px-4 py-3 sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-border/70 bg-background/90 px-4 py-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
         {!ready && <p className="text-xs text-muted-foreground">Complete every required field, add proof and tick the confirmation to submit.</p>}
         <Button onClick={submit} disabled={!ready || busy}>{busy ? "Saving…" : report ? "Save changes" : "Submit report"}</Button>
       </div>
