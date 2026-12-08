@@ -30,12 +30,14 @@ function Dashboard() {
   const people = usePeople();
   const supervised = useSupervisedIds(me);
   const ids = me.isSuper || me.isAdmin ? supervised.data : [me.id];
+  // Admin team reporting includes the leader's own report as well as active downline.
+  const reportScopeIds = me.isAdmin && ids !== undefined ? [...new Set([me.id, ...ids])] : ids;
   const ready = ids !== undefined;
   const today = todayISO();
   const since30 = daysAgoISO(29);
   const currency = settings.data?.reporting_currency ?? "GBP";
   const rates = (settings.data?.exchange_rates ?? {}) as Record<string, number>;
-  const orders = useOrders({ userIds: ready ? ids : undefined, since: since30 });
+  const orders = useOrders({ userIds: ready ? reportScopeIds : undefined, since: since30 });
   const reports = useReports({ userIds: ready ? ids : undefined, since: since30 });
   const balances = useBalances(me.id);
   const todayOrders = useOrders({ userIds: ready ? ids : undefined, since: today });
@@ -85,7 +87,7 @@ function Dashboard() {
   const completed = todaysOrders.filter((o) => o.status === "completed").length;
   const scouting = myReport?.prospects_scouted ?? 0;
   const manager = me.isSuper || me.isAdmin;
-  const memberCount = manager ? ids?.length ?? 0 : 1;
+  const memberCount = manager ? (me.isAdmin ? reportScopeIds?.length ?? 0 : ids?.length ?? 0) : 1;
   const outstandingReports = Math.max(0, memberCount - new Set(todaysReports.map((r) => r.user_id)).size);
   const valueFor = (days: number) => orderValue(allOrders.filter((o) => o.order_date >= daysAgoISO(days - 1)), currency, rates);
   const recentValue = valueFor(7);
@@ -96,7 +98,7 @@ function Dashboard() {
     return { date: date.slice(5), value: orderValue(os, currency, rates), orders: os.length };
   });
   // A Team Leader reports too, so their own outstanding report is listed with the team's.
-  const notReported = manager ? stillToReport(me.isAdmin ? [me.id, ...(ids ?? [])] : ids ?? [], todayReports.data ?? [], today) : [];
+  const notReported = manager ? stillToReport(me.isAdmin ? reportScopeIds ?? [] : ids ?? [], todayReports.data ?? [], today) : [];
   const recentReports = [...allReports].slice(0, 6);
   const person = (id: string) => people.data?.map.get(id);
 
