@@ -104,16 +104,16 @@ function Dashboard() {
   const person = (id: string) => people.data?.map.get(id);
 
   return (
-    <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-2xl bg-sidebar px-5 py-6 text-sidebar-foreground sm:px-7">
-        <div className="absolute -right-16 -top-20 size-64 rounded-full border-[42px] border-sidebar-primary/10" />
+    <div className="space-y-7">
+      <section className="relative isolate overflow-hidden rounded-[1.35rem] bg-[linear-gradient(118deg,#111827_0%,#1e1b4b_54%,#172554_100%)] px-5 py-7 text-white shadow-[0_18px_48px_-24px_rgba(30,27,75,0.55)] sm:px-8 sm:py-9">
+        <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border-[46px] border-white/[0.045] after:absolute after:inset-5 after:rounded-full after:border after:border-white/[0.06]" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-4">
-            <PersonAvatar name={me.profile.legal_name} src={me.profile.avatar_url} className="size-14 shrink-0 border-2 border-sidebar-primary/40" />
+            <PersonAvatar name={me.profile.legal_name} src={me.profile.avatar_url} className="size-14 shrink-0 border-2 border-white/15" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sidebar-primary">{me.isSuper ? "Organisation control centre" : me.isAdmin ? "Team Leader workspace" : "Your daily command centre"}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">{me.isSuper ? "Organisation control centre" : me.isAdmin ? "Team Leader workspace" : "Your daily command centre"}</p>
               <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{me.isSuper ? "The organisation today" : me.isAdmin ? "Your team today" : `Welcome back, ${me.profile.nickname}`}</h1>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-sidebar-foreground/75">
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/70">
                 {manager
                   ? <span>{memberCount} {me.isSuper ? "accounts overseen" : "team members"} · {todaysReports.filter((r) => r.user_id !== me.id).length} reported today · {notReported.length} still to report</span>
                   : <><StatusBadge status={me.profile.personal_status} /><span>{myReport ? `Report ${label(myReport.status).toLowerCase()} ${fmtDateTime(myReport.submitted_at)}` : "Today's report is still outstanding"}</span></>}
@@ -122,8 +122,8 @@ function Dashboard() {
           </div>
           <div className="flex flex-wrap gap-2">
             {me.isSuper && <>
-              <Button asChild className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"><Link to="/approvals">Review approvals<ArrowRight /></Link></Button>
-              <Button asChild variant="outline" className="border-sidebar-foreground/25 bg-transparent text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"><Link to="/people">All users</Link></Button>
+              <Button asChild className="bg-emerald-300 text-slate-950 hover:bg-emerald-200"><Link to="/approvals">Review approvals<ArrowRight /></Link></Button>
+              <Button asChild variant="outline" className="border-white/20 bg-white/[0.04] text-white hover:bg-white/10 hover:text-white"><Link to="/people">All users</Link></Button>
             </>}
             {me.isAdmin && <>
               <Button asChild className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"><Link to="/team">Open my team<ArrowRight /></Link></Button>
@@ -135,14 +135,14 @@ function Dashboard() {
       </section>
 
       {announcements.data?.map((a) => (
-        <div key={a.id} className="rounded-lg border border-primary/15 bg-secondary p-4">
+        <div key={a.id} className="rounded-2xl border border-primary/15 bg-primary/[0.035] p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Organisation announcement · {fmtDateTime(a.created_at)}</p>
           <h2 className="mt-1 font-semibold">{a.title}</h2>
           <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{a.body}</p>
         </div>
       ))}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label={manager ? "Orders today" : "Today's orders"} value={todaysOrders.length} icon={<ShoppingBag />} hint={`${completed} completed`} />
         <StatCard label="Total order value" value={money(todayValue, currency)} icon={<Wallet />} hint="Recorded value, not cash collected" />
         <StatCard label={manager ? "Reports submitted" : "Prospects scouted"} value={manager ? todaysReports.length : scouting} icon={<ClipboardList />} hint={manager ? `${outstandingReports} outstanding` : `${myReport?.prospects_contacted ?? 0} contacted · ${myReport?.replies_received ?? 0} replies`} />
@@ -157,7 +157,7 @@ function Dashboard() {
         ["Evidence to review", oversight.data.evidence, "/evidence"],
         ["Pending transactions", oversight.data.pendingTransactions, "/finances"],
         ["Outstanding remittance", money(oversight.data.outstanding, currency), "/finances"],
-      ] as const).map(([l, v, to]) => <Link key={l} to={to} className="rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 font-display text-lg font-bold">{v}</p></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
+      ] as const).map(([l, v, to]) => <Link key={l} to={to} className="rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/20 hover:bg-muted/40"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 font-display text-lg font-bold">{v}</p></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
 
       {me.isAdmin && <Section title={`Still to report today · ${notReported.length}`} actions={<Button asChild variant="ghost" size="sm"><Link to="/team">My team<ArrowRight /></Link></Button>}>
         {notReported.length ? <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{notReported.map((id) => { const p = person(id); return id === me.id
