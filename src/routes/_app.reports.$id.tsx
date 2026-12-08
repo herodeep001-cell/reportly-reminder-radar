@@ -7,6 +7,7 @@ import { ArrowLeft, Flag, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { usePeople, useRequiredMe } from "@/hooks/use-me";
+import { useSupervisedIds } from "@/hooks/use-data";
 import { EmptyState, ErrorBox, Loading, PageHeader, PersonChip, Section, StatusBadge } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,15 +23,21 @@ function ReportDetail() {
   const { id } = Route.useParams();
   const me = useRequiredMe();
   const people = usePeople();
+  const supervised = useSupervisedIds(me);
   const qc = useQueryClient();
   const [message, setMessage] = useState("");
   const [reviewNote, setReviewNote] = useState("");
   const [busy, setBusy] = useState(false);
   const q = useQuery({
-    queryKey: ["report-detail", id],
+    queryKey: ["report-detail", id, me.id, me.role, supervised.data],
+    enabled: me.isSuper || supervised.data !== undefined,
     queryFn: async () => {
       const { data: report, error } = await supabase.from("daily_reports").select("*").eq("id", id).single();
       if (error) throw error;
+      // Front-end defense in depth; database RLS must enforce the same boundary.
+      if (!me.isSuper && report.user_id !== me.id && !(me.isAdmin && supervised.data?.includes(report.user_id))) {
+        throw new Error("You are not authorised to view this report.");
+      }
       const [evidence, versions, changes, orders, corrections] = await Promise.all([
         supabase.from("scouting_evidence").select("*").eq("report_id", id).order("created_at"),
         supabase.from("report_versions").select("*").eq("report_id", id).order("version", { ascending: false }),

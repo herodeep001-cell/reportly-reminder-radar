@@ -24,7 +24,7 @@ function ReportHistory() {
   const me = useRequiredMe();
   const people = usePeople();
   const supervised = useSupervisedIds(me);
-  const ids = me.isSuper || me.isAdmin ? supervised.data : [me.id];
+  const ids = me.isSuper || me.isAdmin ? (supervised.data === undefined ? undefined : [...new Set([me.id, ...supervised.data])]) : [me.id];
   const reports = useReports({ userIds: ids, since: daysAgoISO(89) });
   const changes = useQuery({ queryKey: ["history-changes", ids], enabled: ids !== undefined, queryFn: async () => { const { data, error } = await supabase.from("report_change_logs").select("*").in("user_id", ids?.length ? ids : ["00000000-0000-0000-0000-000000000000"]).order("version"); if (error) throw error; return data ?? []; } });
   const search = Route.useSearch();
@@ -33,20 +33,20 @@ function ReportHistory() {
   const filtered = useMemo(() => (reports.data ?? []).filter((r) => {
     const p = people.data?.map.get(r.user_id);
     const hay = `${p?.legal_name ?? ""} ${p?.nickname ?? ""} ${r.report_date} ${r.id}`.toLowerCase();
-    return (!search.q || hay.includes(search.q.toLowerCase())) && (!search.from || r.report_date >= search.from) && (!search.to || r.report_date <= search.to) && (!search.status || search.status === "all" || r.status === search.status);
+    return (!search.q || hay.includes(search.q.toLowerCase())) && (!search.from || r.report_date >= search.from) && (!search.to || r.report_date <= search.to) && (!search.status || search.status === "all" || (search.status === "late" ? r.is_late : r.status === search.status));
   }), [reports.data, people.data, search]);
 
-  if (reports.isLoading || people.isLoading || ids === undefined) return <Loading />;
-  if (reports.error) return <ErrorBox error={reports.error} />;
+  if (reports.error || people.error || supervised.error) return <ErrorBox error={reports.error ?? people.error ?? supervised.error} />;
+  if (reports.isLoading || people.isLoading || supervised.isLoading || ids === undefined) return <Loading />;
   return <div>
     <PageHeader title={me.isSuper ? "All Reports" : me.isAdmin ? "Team Reports" : "Report History"} description="Search submitted reports and open any record to see its permanent change history." actions={<ExportMenu name="reportly-reports" disabled={!filtered.length} rows={() => filtered.map((r) => ({ Date: r.report_date, Member: people.data?.map.get(r.user_id)?.legal_name, Status: r.status, Late: r.is_late, Scouted: r.prospects_scouted, Contacted: r.prospects_contacted, Replies: r.replies_received, Attended: r.attended_office, Submitted: r.submitted_at, Version: r.version }))} />} />
-    <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+    <div className="mb-5 grid gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
       <div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search member, date or report ID" value={search.q ?? ""} onChange={(e) => update({ q: e.target.value || undefined })} /></div>
       <Input type="date" aria-label="From date" value={search.from ?? ""} onChange={(e) => update({ from: e.target.value || undefined })} />
       <Input type="date" aria-label="To date" value={search.to ?? ""} onChange={(e) => update({ to: e.target.value || undefined })} />
       <Select value={search.status ?? "all"} onValueChange={(v) => update({ status: v === "all" ? undefined : v })}><SelectTrigger><SelectValue placeholder="All statuses" /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="submitted">Submitted</SelectItem><SelectItem value="late">Late</SelectItem><SelectItem value="flagged">Flagged</SelectItem></SelectContent></Select>
     </div>
-    <div className="rounded-lg border bg-card">
+    <div className="overflow-hidden rounded-2xl border-border/70 bg-card shadow-[0_2px_12px_-8px_rgba(15,23,42,0.16)]">
       {filtered.length ? <Table><TableHeader><TableRow><TableHead>Report date</TableHead><TableHead>Member</TableHead><TableHead>Scouting</TableHead><TableHead>Prospecting</TableHead><TableHead>Attendance</TableHead><TableHead>Status</TableHead><TableHead>Submitted</TableHead><TableHead /></TableRow></TableHeader><TableBody>{filtered.map((r) => { const p = people.data?.map.get(r.user_id); return <Fragment key={r.id}><TableRow><TableCell className="font-medium">{r.report_date}{r.version > 1 && <span className="ml-2 text-xs text-muted-foreground">v{r.version}</span>}</TableCell><TableCell><PersonChip name={p?.nickname} sub={me.isSuper ? p?.legal_name : undefined} src={p?.avatar_url} /></TableCell><TableCell>{r.prospects_scouted} scouted</TableCell><TableCell>{r.prospects_contacted} contacted · {r.replies_received} replies</TableCell><TableCell>{r.attended_office ? "Present" : "Absent"}</TableCell><TableCell><StatusBadge status={r.status} /></TableCell><TableCell className="text-xs text-muted-foreground">{fmtDateTime(r.submitted_at)}</TableCell><TableCell><Link to="/reports/$id" params={{ id: r.id }} className="inline-flex items-center gap-1 text-sm font-medium text-success hover:underline"><Eye className="size-4" /> Open</Link></TableCell></TableRow><TableRow><TableCell colSpan={8} className="bg-muted/30">{changes.isLoading ? <Loading /> : changes.error ? <ErrorBox error={changes.error} /> : <ReportThread submittedAt={r.submitted_at} changes={(changes.data ?? []).filter((c) => c.report_id === r.id)} />}</TableCell></TableRow></Fragment>; })}</TableBody></Table> : <EmptyState title="No reports match" description="Try changing the dates, status or search text." />}
     </div>
   </div>;

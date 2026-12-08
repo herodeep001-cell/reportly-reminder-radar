@@ -12,10 +12,10 @@ import { label } from "@/lib/format";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-foreground sm:text-[1.7rem]">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-[1.7rem] font-extrabold tracking-[-0.035em] text-foreground sm:text-[2rem]">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[13px] leading-6 text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -38,15 +38,15 @@ export function StatCard({
   tone?: "default" | "success" | "warning" | "danger";
 }) {
   return (
-    <Card className="gap-0 py-4 shadow-none">
-      <CardContent className="px-4">
+    <Card className="group gap-0 rounded-2xl border-border/70 bg-card py-5 shadow-[0_2px_12px_-8px_rgba(15,23,42,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[0_12px_28px_-16px_rgba(15,23,42,0.24)]">
+      <CardContent className="px-5">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{l}</p>
-          {icon && <span className="shrink-0 text-muted-foreground [&_svg]:size-4">{icon}</span>}
+          <p className="text-[11px] font-semibold tracking-wide text-muted-foreground">{l}</p>
+          {icon && <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/7 text-primary [&_svg]:size-[18px]">{icon}</span>}
         </div>
         <p
           className={cn(
-            "mt-2 font-display text-2xl font-bold tabular-nums",
+            "mt-3 font-display text-[1.8rem] font-extrabold tracking-tight tabular-nums",
             tone === "success" && "text-success",
             tone === "warning" && "text-warning-foreground",
             tone === "danger" && "text-destructive",
@@ -54,7 +54,7 @@ export function StatCard({
         >
           {value}
         </p>
-        <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
           {trend !== undefined && trend !== null && <Trend value={trend} />}
           {hint}
         </div>
@@ -81,19 +81,19 @@ export function pctChange(cur: number, prev: number) {
 
 export function Section({ title, actions, children, className }: { title: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <Card className={cn("gap-3 shadow-none", className)}>
-      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-        <CardTitle className="font-display text-base">{title}</CardTitle>
+    <Card className={cn("gap-4 rounded-2xl border-border/70 bg-card py-5 shadow-[0_2px_12px_-8px_rgba(15,23,42,0.16)]", className)}>
+      <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 px-5 pb-1">
+        <CardTitle className="font-display text-[15px] font-bold tracking-tight">{title}</CardTitle>
         {actions}
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent className="px-5">{children}</CardContent>
     </Card>
   );
 }
 
 export function EmptyState({ title, description }: { title: string; description?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-14 text-center">
       <Inbox className="size-8 text-muted-foreground" />
       <p className="mt-3 text-sm font-medium">{title}</p>
       {description && <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>}
@@ -103,7 +103,7 @@ export function EmptyState({ title, description }: { title: string; description?
 
 export function Loading({ text = "Loading…" }: { text?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+    <div className="flex min-h-36 items-center justify-center gap-2 rounded-2xl border border-border/60 bg-card/60 py-12 text-sm text-muted-foreground">
       <Loader2 className="size-4 animate-spin" /> {text}
     </div>
   );
@@ -111,7 +111,7 @@ export function Loading({ text = "Loading…" }: { text?: string }) {
 
 export function ErrorBox({ error }: { error: unknown }) {
   const m = error instanceof Error ? error.message : typeof error === "object" && error && "message" in error ? String((error as { message: unknown }).message) : "Could not load data";
-  return <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{m}</div>;
+  return <div className="rounded-xl border border-destructive/25 bg-destructive/[0.06] p-4 text-sm leading-6 text-destructive">{m}</div>;
 }
 
 export function initials(name?: string | null) {

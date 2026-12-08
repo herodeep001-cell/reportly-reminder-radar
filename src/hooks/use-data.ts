@@ -10,11 +10,13 @@ export function useSupervisedIds(me: Me | null) {
     queryFn: async (): Promise<string[]> => {
       if (!me) return [];
       if (me.isSuper) {
-        const { data } = await supabase.from("profiles").select("id").neq("id", me.id);
+        const { data, error } = await supabase.from("profiles").select("id").neq("id", me.id);
+        if (error) throw error;
         return (data ?? []).map((p) => p.id);
       }
       if (me.isAdmin) {
-        const { data } = await supabase.from("team_memberships").select("member_id").eq("leader_id", me.id).eq("active", true);
+        const { data, error } = await supabase.from("team_memberships").select("member_id").eq("leader_id", me.id).eq("active", true);
+        if (error) throw error;
         return (data ?? []).map((m) => m.member_id);
       }
       return [];
