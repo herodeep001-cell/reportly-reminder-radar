@@ -15,3 +15,4 @@
 - [x] Add change history, attendance, evidence review, team management and social sign-up relationship setup.
 - [x] Run financial-rule and all-route tests; check signed-in pages in the browser (29 tests passed).
 - [x] Submit a report with receipt proof, edit it, and read the saved proof and history thread back with a temporary account. Verify Super Admin promotion and Admin/Ordinary User permission denials.
+- [x] Give Super Admin, Admin (Team Leader) and Ordinary User separate menus, home screens and page access; Super Admin has no daily report.

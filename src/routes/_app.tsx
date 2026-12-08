@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { Bell, FileBarChart2, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery, useMe } from "@/hooks/use-me";
-import { NAV } from "@/components/app/nav";
+import { navFor } from "@/components/app/nav";
+import { canOpen, WORKSPACE_LABELS } from "@/lib/access";
 import { PersonAvatar, RoleBadge, Loading } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,13 +15,15 @@ import {
 
 export const Route = createFileRoute("/_app")({
   ssr: false,
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
     if (!me) throw redirect({ to: "/login" });
     if (me.profile.account_status === "suspended") {
       await supabase.auth.signOut();
       throw redirect({ to: "/login" });
     }
+    // Each role only reaches its own pages, even by typing the address.
+    if (!canOpen(me.role, location.pathname)) throw redirect({ to: "/dashboard" });
   },
   pendingComponent: () => <Loading />,
   component: AppLayout,
@@ -72,9 +75,8 @@ function AppLayout() {
           </Link>
         </SidebarHeader>
         <SidebarContent>
-          {NAV.map((g) => {
-            const items = g.items.filter((i) => !i.roles || i.roles.includes(me.role));
-            if (!items.length) return null;
+          {navFor(me.role).map((g) => {
+            const items = g.items;
             return (
               <SidebarGroup key={g.group}>
                 <SidebarGroupLabel>{g.group}</SidebarGroupLabel>
@@ -109,7 +111,7 @@ function AppLayout() {
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
           <SidebarTrigger />
-          <div className="flex-1" />
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">{WORKSPACE_LABELS[me.role]}</p>
           <Button asChild variant="ghost" size="icon" className="relative">
             <Link to="/notifications" aria-label="Notifications">
               <Bell className="size-5" />

@@ -33,3 +33,4 @@ use the editor.
 - Render report edits through the shared ReportThread grouped by version under report lists; the legacy change URL redirects to report history.
 - Assign account roles through set_account_role, which verifies Super Admin authority and protects Super Admin targets atomically.
 - List routes with nested detail routes render Outlet when a detail match is active; otherwise nested navigation only changes the URL without opening details.
+- Decide which roles may open a page in src/lib/access.ts; the signed-in layout enforces it and each role's menu in nav.ts must pass it, so hidden pages cannot be reached by URL.

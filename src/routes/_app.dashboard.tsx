@@ -94,6 +94,8 @@ function Dashboard() {
     const os = allOrders.filter((o) => o.order_date === date);
     return { date: date.slice(5), value: orderValue(os, currency, rates), orders: os.length };
   });
+  const reportedToday = new Set(todaysReports.map((r) => r.user_id));
+  const notReported = manager ? (ids ?? []).filter((id) => !reportedToday.has(id)) : [];
   const recentReports = [...allReports].slice(0, 6);
   const person = (id: string) => people.data?.map.get(id);
 
@@ -101,21 +103,30 @@ function Dashboard() {
     <div className="space-y-6">
       <section className="relative overflow-hidden rounded-2xl bg-sidebar px-5 py-6 text-sidebar-foreground sm:px-7">
         <div className="absolute -right-16 -top-20 size-64 rounded-full border-[42px] border-sidebar-primary/10" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <PersonAvatar name={me.profile.legal_name} src={me.profile.avatar_url} className="size-14 border-2 border-sidebar-primary/40" />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sidebar-primary">Your daily command centre</p>
-              <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Welcome back, {me.profile.nickname}</h1>
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <PersonAvatar name={me.profile.legal_name} src={me.profile.avatar_url} className="size-14 shrink-0 border-2 border-sidebar-primary/40" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sidebar-primary">{me.isSuper ? "Organisation control centre" : me.isAdmin ? "Team Leader workspace" : "Your daily command centre"}</p>
+              <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{me.isSuper ? "The organisation today" : me.isAdmin ? "Your team today" : `Welcome back, ${me.profile.nickname}`}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-sidebar-foreground/75">
-                <StatusBadge status={me.profile.personal_status} />
-                <span>{myReport ? `Report ${label(myReport.status).toLowerCase()} ${fmtDateTime(myReport.submitted_at)}` : "Today's report is still outstanding"}</span>
+                {manager
+                  ? <span>{memberCount} {me.isSuper ? "accounts overseen" : "team members"} · {todaysReports.filter((r) => r.user_id !== me.id).length} reported today · {notReported.length} still to report</span>
+                  : <><StatusBadge status={me.profile.personal_status} /><span>{myReport ? `Report ${label(myReport.status).toLowerCase()} ${fmtDateTime(myReport.submitted_at)}` : "Today's report is still outstanding"}</span></>}
               </div>
             </div>
           </div>
-          <Button asChild className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90">
-            <Link to="/report" search={{ date: today }}>{myReport ? "View today's report" : "Submit today's report"}<ArrowRight /></Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {me.isSuper && <>
+              <Button asChild className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"><Link to="/approvals">Review approvals<ArrowRight /></Link></Button>
+              <Button asChild variant="outline" className="border-sidebar-foreground/25 bg-transparent text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"><Link to="/people">All users</Link></Button>
+            </>}
+            {me.isAdmin && <>
+              <Button asChild className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"><Link to="/team">Open my team<ArrowRight /></Link></Button>
+              <Button asChild variant="outline" className="border-sidebar-foreground/25 bg-transparent text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"><Link to="/report" search={{ date: today }}>{myReport ? "My report" : "Submit my report"}</Link></Button>
+            </>}
+            {!manager && <Button asChild className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"><Link to="/report" search={{ date: today }}>{myReport ? "View today's report" : "Submit today's report"}<ArrowRight /></Link></Button>}
+          </div>
         </div>
       </section>
 
@@ -131,18 +142,22 @@ function Dashboard() {
         <StatCard label={manager ? "Orders today" : "Today's orders"} value={todaysOrders.length} icon={<ShoppingBag />} hint={`${completed} completed`} />
         <StatCard label="Total order value" value={money(todayValue, currency)} icon={<Wallet />} hint="Recorded value, not cash collected" />
         <StatCard label={manager ? "Reports submitted" : "Prospects scouted"} value={manager ? todaysReports.length : scouting} icon={<ClipboardList />} hint={manager ? `${outstandingReports} outstanding` : `${myReport?.prospects_contacted ?? 0} contacted · ${myReport?.replies_received ?? 0} replies`} />
-        <StatCard label={manager ? "Team attendance" : "Available balance"} value={manager ? `${todaysReports.filter((r) => r.attended_office).length}/${memberCount}` : money(balances.data?.available, currency)} icon={manager ? <Users /> : <Wallet />} hint={manager ? "Present today" : `${money(balances.data?.outstanding, currency)} outstanding remittance`} />
+        <StatCard label={me.isSuper ? "Attendance today" : me.isAdmin ? "Team attendance" : "Available balance"} value={manager ? `${todaysReports.filter((r) => r.attended_office).length}/${memberCount}` : money(balances.data?.available, currency)} icon={manager ? <Users /> : <Wallet />} hint={manager ? "Present today" : `${money(balances.data?.outstanding, currency)} outstanding remittance`} />
       </div>
 
-      {me.isSuper && oversight.data && <Section title="Organisation oversight"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">{[
-        ["Active accounts", people.data?.list.filter((p) => p.account_status === "active").length ?? 0],
-        ["Team Leaders", oversight.data.leaders],
-        ["Leader applications", oversight.data.applications],
-        ["Membership requests", oversight.data.memberships],
-        ["Evidence to review", oversight.data.evidence],
-        ["Pending transactions", oversight.data.pendingTransactions],
-        ["Outstanding remittance", money(oversight.data.outstanding, currency)],
-      ].map(([l, v]) => <div key={String(l)} className="rounded-lg bg-muted/60 p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 font-display text-lg font-bold">{v}</p></div>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
+      {me.isSuper && oversight.data && <Section title="Needs your attention"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">{([
+        ["Active accounts", people.data?.list.filter((p) => p.account_status === "active").length ?? 0, "/people"],
+        ["Team Leaders", oversight.data.leaders, "/teams"],
+        ["Leader applications", oversight.data.applications, "/approvals"],
+        ["Membership requests", oversight.data.memberships, "/approvals"],
+        ["Evidence to review", oversight.data.evidence, "/evidence"],
+        ["Pending transactions", oversight.data.pendingTransactions, "/finances"],
+        ["Outstanding remittance", money(oversight.data.outstanding, currency), "/finances"],
+      ] as const).map(([l, v, to]) => <Link key={l} to={to} className="rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 font-display text-lg font-bold">{v}</p></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
+
+      {me.isAdmin && <Section title={`Still to report today · ${notReported.length}`} actions={<Button asChild variant="ghost" size="sm"><Link to="/team">My team<ArrowRight /></Link></Button>}>
+        {notReported.length ? <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{notReported.map((id) => { const p = person(id); return <Link key={id} to="/people/$id" params={{ id }} className="rounded-lg border p-3 transition-colors hover:bg-muted/60"><PersonChip name={p?.legal_name} sub={p?.nickname} src={p?.avatar_url} /></Link>; })}</div> : <EmptyState title={memberCount ? "Everyone has reported today" : "No approved team members yet"} description={memberCount ? "All of your team's reports for today are in." : "Members appear here once their membership is approved."} />}
+      </Section>}
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Section title="Order value trend" actions={<span className="text-xs text-muted-foreground">Last 14 days · {currency}</span>}>
@@ -174,7 +189,7 @@ function Dashboard() {
 
       {!manager && <RelationshipCards memberId={me.id} />}
 
-      <Section title={manager ? "Recent team reports" : "Recent reports"} actions={<Button asChild variant="ghost" size="sm"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
+      <Section title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="ghost" size="sm"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
         {recentReports.length ? <div className="divide-y">{recentReports.map((r) => {
           const p = person(r.user_id);
           return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
