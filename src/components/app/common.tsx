@@ -12,10 +12,10 @@ import { label } from "@/lib/format";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-[1.65rem] font-extrabold tracking-tight text-foreground sm:text-[1.9rem]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>}
+        <h1 className="text-[1.7rem] font-extrabold tracking-[-0.035em] text-foreground sm:text-[2rem]">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[13px] leading-6 text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -93,7 +93,7 @@ export function Section({ title, actions, children, className }: { title: string
 
 export function EmptyState({ title, description }: { title: string; description?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-14 text-center">
       <Inbox className="size-8 text-muted-foreground" />
       <p className="mt-3 text-sm font-medium">{title}</p>
       {description && <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>}
@@ -103,7 +103,7 @@ export function EmptyState({ title, description }: { title: string; description?
 
 export function Loading({ text = "Loading…" }: { text?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+    <div className="flex min-h-36 items-center justify-center gap-2 rounded-2xl border border-border/60 bg-card/60 py-12 text-sm text-muted-foreground">
       <Loader2 className="size-4 animate-spin" /> {text}
     </div>
   );
@@ -111,7 +111,7 @@ export function Loading({ text = "Loading…" }: { text?: string }) {
 
 export function ErrorBox({ error }: { error: unknown }) {
   const m = error instanceof Error ? error.message : typeof error === "object" && error && "message" in error ? String((error as { message: unknown }).message) : "Could not load data";
-  return <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{m}</div>;
+  return <div className="rounded-xl border border-destructive/25 bg-destructive/[0.06] p-4 text-sm leading-6 text-destructive">{m}</div>;
 }
 
 export function initials(name?: string | null) {
