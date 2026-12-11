@@ -162,13 +162,13 @@ function DailyReport() {
   if (existing.error) return <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">Unable to load this report. Please retry. {existing.error instanceof Error ? existing.error.message : ""}</div>;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 pb-6">
+    <div className="mx-auto w-full max-w-5xl space-y-5 pb-28 sm:space-y-8 sm:pb-6">
       <PageHeader
         title="Daily Report"
         description={report ? `Submitted ${fmtDateTime(report.submitted_at)} · version ${report.version}` : "Fill in every section, then submit before the deadline."}
         actions={
           <>
-            <Input type="date" value={date} max={todayISO()} onChange={(e) => navigate({ search: { date: e.target.value } })} className="w-auto" />
+            <Input type="date" aria-label="Report date" value={date} max={todayISO()} onChange={(e) => navigate({ search: { date: e.target.value } })} className="w-full sm:w-auto" />
             {report && <StatusBadge status={report.status} />}
             {report && <Button asChild variant="outline" size="sm"><Link to="/reports/$id" params={{ id: report.id }}>View history</Link></Button>}
           </>
@@ -291,9 +291,9 @@ function DailyReport() {
         {report && <div className="mt-3 space-y-1.5"><Label>Reason for this change (required when editing)</Label><Input value={f.edit_reason} onChange={(e) => setF({ ...f, edit_reason: e.target.value })} /></div>}
       </Section>
 
-      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-background/95 px-4 py-4 shadow-[0_-8px_24px_-18px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-[4.5rem] z-20 -mx-3 flex flex-col items-stretch justify-between gap-3 border-t border-border/70 bg-background/95 px-3 py-3 shadow-[0_-8px_24px_-18px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:bottom-0 sm:-mx-6 sm:flex-row sm:items-center sm:px-6">
         {!ready && <p className="text-xs text-muted-foreground">Complete every required field, add proof and tick the confirmation to submit.</p>}
-        <Button onClick={submit} disabled={!ready || busy}>{busy ? "Saving…" : report ? "Save changes" : "Submit report"}</Button>
+        <Button className="min-h-11 w-full sm:w-auto" onClick={submit} disabled={!ready || busy}>{busy ? "Saving…" : report ? "Save changes" : "Submit report"}</Button>
       </div>
     </div>
   );
