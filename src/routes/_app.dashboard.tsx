@@ -142,14 +142,14 @@ function Dashboard() {
         </div>
       ))}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatCard label={manager ? "Orders today" : "Today's orders"} value={todaysOrders.length} icon={<ShoppingBag />} hint={`${completed} completed`} />
         <StatCard label="Total order value" value={money(todayValue, currency)} icon={<Wallet />} hint="Recorded value, not cash collected" />
         <StatCard label={manager ? "Reports submitted" : "Prospects scouted"} value={manager ? todaysReports.length : scouting} icon={<ClipboardList />} hint={manager ? `${outstandingReports} outstanding` : `${myReport?.prospects_contacted ?? 0} contacted · ${myReport?.replies_received ?? 0} replies`} />
         <StatCard label={me.isSuper ? "Attendance today" : me.isAdmin ? "Team attendance" : "Available balance"} value={manager ? `${todaysReports.filter((r) => r.attended_office).length}/${memberCount}` : money(balances.data?.available, currency)} icon={manager ? <Users /> : <Wallet />} hint={manager ? "Present today" : `${money(balances.data?.outstanding, currency)} outstanding remittance`} />
       </div>
 
-      {me.isSuper && oversight.data && <Section title="Organisation overview"><div className="grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4 xl:grid-cols-7">{([
+      {me.isSuper && oversight.data && <Section title="Organisation overview"><div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 xl:grid-cols-7">{([
         ["Active accounts", people.data?.list.filter((p) => p.account_status === "active").length ?? 0, "/people"],
         ["Team Leaders", oversight.data.leaders, "/teams"],
         ["Leader applications", oversight.data.applications, "/approvals"],
@@ -160,13 +160,13 @@ function Dashboard() {
       ] as const).map(([l, v, to]) => <Link key={l} to={to} className="min-w-0 rounded-xl border border-border/60 bg-card p-3 sm:p-3.5 transition-colors hover:border-primary/20 hover:bg-muted/40"><p className="break-words text-[11px] leading-4 text-muted-foreground sm:text-xs">{l}</p><p className="mt-1 break-words font-display text-base font-bold tabular-nums sm:text-lg">{v}</p></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
 
       {manager && <Section title={`Still to report today · ${notReported.length}`} actions={<Button asChild variant="ghost" size="sm"><Link to={me.isSuper ? "/people" : "/team"}>{me.isSuper ? "All users" : "My team"}<ArrowRight /></Link></Button>}>
-        {notReported.length ? <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{notReported.map((id) => { const p = person(id); return id === me.id
+        {notReported.length ? <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2 lg:grid-cols-3">{notReported.map((id) => { const p = person(id); return id === me.id
           ? <Link key={id} to="/report" search={{ date: today }} className="rounded-lg border border-primary/30 p-3 transition-colors hover:bg-muted/60"><PersonChip name="You" sub="Your own report is outstanding" src={me.profile.avatar_url} /></Link>
           : <Link key={id} to="/people/$id" params={{ id }} className="rounded-lg border p-3 transition-colors hover:bg-muted/60"><PersonChip name={p?.legal_name} sub={p?.nickname} src={p?.avatar_url} /></Link>; })}</div> : <EmptyState title="Everyone has reported today" description="Your report and all of your team's reports for today are in." />}
         {!memberCount && <p className="mt-3 rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">You have no approved team members yet, so nobody else can appear here. <Link to="/team" className="font-medium text-foreground underline">Add a team member</Link> — they join once the Super Admin approves the request.</p>}
       </Section>}
 
-      <div className="grid min-w-0 gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Section className="min-w-0 overflow-hidden" title="Order value trend" actions={<span className="text-xs text-muted-foreground">Last 14 days · {currency}</span>}>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -207,8 +207,8 @@ function Dashboard() {
               </div>
               <StatusBadge status={r.status} className="max-w-[45%] shrink-0" />
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2"><p className="text-[10px] leading-4 text-muted-foreground sm:text-xs">Scouted</p><p className="mt-0.5 text-base font-semibold tabular-nums">{r.prospects_scouted}</p></div>
+            <div className="mt-3 grid min-w-0 grid-cols-3 gap-1.5 sm:gap-2">
+              <div className="min-w-0 overflow-hidden rounded-lg bg-muted/60 px-2 py-2 sm:px-2.5"><p className="text-[10px] leading-4 text-muted-foreground sm:text-xs">Scouted</p><p className="mt-0.5 text-base font-semibold tabular-nums">{r.prospects_scouted}</p></div>
               <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2"><p className="text-[10px] leading-4 text-muted-foreground sm:text-xs">Replies</p><p className="mt-0.5 text-base font-semibold tabular-nums">{r.replies_received}</p></div>
               <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2"><p className="text-[10px] leading-4 text-muted-foreground sm:text-xs">Attendance</p><p className="mt-0.5 break-words text-xs font-semibold sm:text-sm">{r.attended_office ? "Present" : "Absent"}</p></div>
             </div>
