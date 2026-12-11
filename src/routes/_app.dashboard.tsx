@@ -199,10 +199,10 @@ function Dashboard() {
       <Section title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="ghost" size="sm" className="shrink-0"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
         {recentReports.length ? <div className="divide-y">{recentReports.map((r) => {
           const p = person(r.user_id);
-          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex min-w-0 flex-col items-stretch gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-3">
-            {manager && <PersonChip name={p?.nickname} src={p?.avatar_url} />}
-            <div className="min-w-0 flex-1"><p className="text-sm font-medium">{r.report_date}{r.is_late ? " · Late" : ""}</p><p className="text-xs text-muted-foreground">{r.prospects_scouted} scouted · {r.replies_received} replies · {r.attended_office ? "Office attended" : "Absent"}</p></div>
-            <StatusBadge status={r.status} /><Eye className="size-4 text-muted-foreground" />
+          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex w-full min-w-0 flex-col gap-3 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center md:gap-3">
+            {manager && <div className="w-full min-w-0 md:w-auto md:flex-1"><PersonChip name={p?.nickname} src={p?.avatar_url} /></div>}
+            <div className="w-full min-w-0 md:flex-1"><p className="whitespace-normal break-words text-sm font-semibold tabular-nums">{r.report_date}{r.is_late ? " · Late" : ""}</p><p className="mt-1 whitespace-normal break-words text-xs leading-5 text-muted-foreground">{r.prospects_scouted} scouted · {r.replies_received} replies · {r.attended_office ? "Office attended" : "Absent"}</p></div>
+            <div className="flex w-full min-w-0 items-center justify-between gap-3 md:w-auto md:justify-end"><StatusBadge status={r.status} /><Eye className="size-4 shrink-0 text-muted-foreground" /></div>
           </Link>;
         })}</div> : <EmptyState title="No reports in this period" description="Submitted daily reports will appear here." />}
       </Section>
