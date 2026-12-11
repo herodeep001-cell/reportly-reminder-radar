@@ -143,11 +143,11 @@ function AppLayout() {
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 overflow-x-clip px-3 pb-24 pt-4 sm:px-6 sm:pt-8 sm:pb-24 lg:px-9 lg:py-9">
           <Outlet />
         </main>
-        <nav aria-label="Mobile primary navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] pt-1 backdrop-blur-xl md:hidden">
+        <nav aria-label="Mobile primary navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-1 pt-1 pb-[max(.25rem,env(safe-area-inset-bottom))] backdrop-blur-2xl shadow-[0_-8px_28px_-20px_rgba(15,23,42,.28)] md:hidden">
           <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
             {mobileShortcuts.map((item) => {
               const active = path === item.to || path.startsWith(item.to + "/");
-              return <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[10px] font-medium transition-colors ${active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}>
+              return <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[10px] font-semibold transition-colors ${active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}>
                 <item.icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
                 <span className="max-w-full truncate">{item.label}</span>
               </Link>;
