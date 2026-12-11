@@ -12,12 +12,12 @@ import { label } from "@/lib/format";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex min-w-0 flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-5 flex min-w-0 flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         <h1 className="break-words text-[1.55rem] font-extrabold tracking-[-0.035em] text-foreground sm:text-[2rem]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-[13px] leading-6 text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex w-full min-w-0 flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">{actions}</div>}
+      {actions && <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center [&>*]:w-full sm:[&>*]:w-auto">{actions}</div>}
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function StatCard({
   tone?: "default" | "success" | "warning" | "danger";
 }) {
   return (
-    <Card className="group min-w-0 gap-0 rounded-2xl border-border/70 bg-card py-4 shadow-[0_2px_12px_-8px_rgba(15,23,42,0.18)] sm:py-5 shadow-[0_2px_12px_-8px_rgba(15,23,42,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[0_12px_28px_-16px_rgba(15,23,42,0.24)]">
+    <Card className="group min-w-0 gap-0 rounded-2xl border-border/70 bg-card py-4 shadow-[0_2px_12px_-8px_rgba(15,23,42,0.18)] sm:py-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[0_12px_28px_-16px_rgba(15,23,42,0.24)]">
       <CardContent className="min-w-0 px-3.5 sm:px-5">
         <div className="flex items-start justify-between gap-2">
           <p className="min-w-0 break-words text-[11px] font-semibold leading-4 tracking-wide text-muted-foreground">{l}</p>
@@ -46,7 +46,7 @@ export function StatCard({
         </div>
         <p
           className={cn(
-            "mt-3 font-display text-[1.8rem] font-extrabold tracking-tight tabular-nums",
+            "mt-3 font-display break-words text-[clamp(1.35rem,5vw,1.8rem)] font-extrabold tracking-tight tabular-nums",
             tone === "success" && "text-success",
             tone === "warning" && "text-warning-foreground",
             tone === "danger" && "text-destructive",
