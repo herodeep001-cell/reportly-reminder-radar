@@ -68,6 +68,7 @@ function AppLayout() {
 
   return (
     <SidebarProvider>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Sidebar className="border-r border-sidebar-border/70">
         <SidebarHeader className="px-4 pb-5 pt-5">
           <Link to="/dashboard" className="group flex items-center gap-3 rounded-xl px-1 py-1.5">
@@ -137,7 +138,7 @@ function AppLayout() {
             <span className="max-w-32 truncate text-xs font-medium text-muted-foreground">{me.profile.nickname}</span>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-9 lg:py-9">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-9 lg:py-9">
           <Outlet />
         </main>
       </SidebarInset>
