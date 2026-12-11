@@ -149,7 +149,7 @@ function Dashboard() {
         <StatCard label={me.isSuper ? "Attendance today" : me.isAdmin ? "Team attendance" : "Available balance"} value={manager ? `${todaysReports.filter((r) => r.attended_office).length}/${memberCount}` : money(balances.data?.available, currency)} icon={manager ? <Users /> : <Wallet />} hint={manager ? "Present today" : `${money(balances.data?.outstanding, currency)} outstanding remittance`} />
       </div>
 
-      {me.isSuper && oversight.data && <Section title="Needs your attention"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">{([
+      {me.isSuper && oversight.data && <Section title="Organisation overview"><div className="grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4 xl:grid-cols-7">{([
         ["Active accounts", people.data?.list.filter((p) => p.account_status === "active").length ?? 0, "/people"],
         ["Team Leaders", oversight.data.leaders, "/teams"],
         ["Leader applications", oversight.data.applications, "/approvals"],
@@ -157,7 +157,7 @@ function Dashboard() {
         ["Evidence to review", oversight.data.evidence, "/evidence"],
         ["Pending transactions", oversight.data.pendingTransactions, "/finances"],
         ["Outstanding remittance", money(oversight.data.outstanding, currency), "/finances"],
-      ] as const).map(([l, v, to]) => <Link key={l} to={to} className="rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/20 hover:bg-muted/40"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 font-display text-lg font-bold">{v}</p></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
+      ] as const).map(([l, v, to]) => <Link key={l} to={to} className="min-w-0 rounded-xl border border-border/60 bg-card p-3 sm:p-3.5 transition-colors hover:border-primary/20 hover:bg-muted/40"><p className="break-words text-[11px] leading-4 text-muted-foreground sm:text-xs">{l}</p><p className="mt-1 break-words font-display text-base font-bold tabular-nums sm:text-lg">{v}</p></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">Total available member balances: <b className="text-foreground">{money(oversight.data.available, currency)}</b></p></Section>}
 
       {manager && <Section title={`Still to report today · ${notReported.length}`} actions={<Button asChild variant="ghost" size="sm"><Link to={me.isSuper ? "/people" : "/team"}>{me.isSuper ? "All users" : "My team"}<ArrowRight /></Link></Button>}>
         {notReported.length ? <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{notReported.map((id) => { const p = person(id); return id === me.id
@@ -196,13 +196,13 @@ function Dashboard() {
 
       {!manager && <RelationshipCards memberId={me.id} />}
 
-      <Section className="min-w-0 overflow-hidden" title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="ghost" size="sm" className="shrink-0"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
-        {recentReports.length ? <div className="divide-y">{recentReports.map((r) => {
+      <Section className="min-w-0 overflow-hidden" title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="outline" size="sm" className="h-9 shrink-0 rounded-full px-3"><Link to="/reports">All reports<ArrowRight className="ml-1 size-4" /></Link></Button>}>
+        {recentReports.length ? <div className="grid min-w-0 gap-2.5">{recentReports.map((r) => {
           const p = person(r.user_id);
-          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex w-full min-w-0 flex-col gap-3 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center md:gap-3">
-            {manager && <div className="w-full min-w-0 md:w-auto md:flex-1"><PersonChip name={p?.nickname} src={p?.avatar_url} /></div>}
-            <div className="w-full min-w-0 md:flex-1"><p className="whitespace-normal break-words text-sm font-semibold tabular-nums">{r.report_date}{r.is_late ? " · Late" : ""}</p><p className="mt-1 whitespace-normal break-words text-xs leading-5 text-muted-foreground">{r.prospects_scouted} scouted · {r.replies_received} replies · {r.attended_office ? "Office attended" : "Absent"}</p></div>
-            <div className="flex w-full min-w-0 items-center justify-between gap-3 md:w-auto md:justify-end"><StatusBadge status={r.status} /><Eye className="size-4 shrink-0 text-muted-foreground" /></div>
+          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl border border-border/60 bg-muted/20 p-3 transition-colors hover:border-primary/20 hover:bg-muted/50 sm:flex sm:gap-3 sm:p-4">
+            {manager && <div className="col-span-2 min-w-0 sm:flex-1"><PersonChip name={p?.nickname} src={p?.avatar_url} /></div>}
+            <div className="min-w-0 sm:flex-1"><p className="break-words text-sm font-semibold tabular-nums">{r.report_date}{r.is_late ? " · Late" : ""}</p><p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{r.prospects_scouted} scouted · {r.replies_received} replies · {r.attended_office ? "Office attended" : "Absent"}</p></div>
+            <div className="flex min-w-0 items-center gap-2 justify-self-end"><StatusBadge status={r.status} /><Eye className="size-4 shrink-0 text-muted-foreground" /></div>
           </Link>;
         })}</div> : <EmptyState title="No reports in this period" description="Submitted daily reports will appear here." />}
       </Section>
