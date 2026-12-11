@@ -17,9 +17,9 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
         </div>
         <p className="text-xs text-primary-foreground/60">A simpler way to keep your team organised</p>
       </aside>
-      <main className="flex items-center justify-center bg-background px-4 py-10">
-        <Card className={wide ? "w-full max-w-xl" : "w-full max-w-md"}>
-          <CardContent className="px-6 sm:px-8">
+      <main className="flex min-w-0 items-center justify-center bg-background px-3 py-6 sm:px-4 sm:py-10">
+        <Card className={wide ? "w-full min-w-0 max-w-xl" : "w-full min-w-0 max-w-md"}>
+          <CardContent className="px-4 sm:px-8">
             <div className="mb-6 flex items-center gap-2 font-display text-lg font-bold lg:hidden">
               <FileBarChart2 className="size-5" /> Reportly
             </div>
