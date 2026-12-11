@@ -34,7 +34,8 @@ function AppLayout() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const mobileShortcuts = navFor(me?.role ?? "member").flatMap((g) => g.items).filter((item) => ["/dashboard", "/report", "/team", "/people", "/reports", "/orders", "/finances"].includes(item.to)).filter((item, index, all) => all.findIndex((candidate) => candidate.to === item.to) === index).slice(0, 4);
+  const mobilePriority = me?.role === "member" ? ["/dashboard", "/report", "/orders", "/finances"] : me?.role === "admin" ? ["/dashboard", "/team", "/reports", "/orders"] : ["/dashboard", "/people", "/teams", "/approvals"];
+  const mobileItems = navFor(me?.role ?? "member").flatMap((g) => g.items);\n  const mobileShortcuts = mobilePriority.map((to) => mobileItems.find((item) => item.to === to)).filter((item): item is NonNullable<typeof item> => !!item);
 
   const unread = useQuery({
     queryKey: ["notifications", "unread"],
