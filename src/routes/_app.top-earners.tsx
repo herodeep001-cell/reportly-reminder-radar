@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_app/top-earners")({
 });
 
 function TopEarners() {
-  useRequiredMe();
+  const me = useRequiredMe();
   const settings = useSettings();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -30,7 +30,7 @@ function TopEarners() {
   if (q.isLoading) return <Loading />;
   if (q.error) return <ErrorBox error={q.error} />;
   const rows = q.data ?? [];
-  return <div className="space-y-5">
+  return <div className="relative space-y-5 print:hidden">\n    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 hidden select-none overflow-hidden opacity-[0.055] sm:block" style={{ backgroundImage: `repeating-linear-gradient(-28deg, transparent 0 145px, rgba(80,80,80,.7) 146px, transparent 147px 290px)` }}>\n      <div className="absolute inset-0 flex flex-wrap items-center justify-center gap-x-24 gap-y-36 -rotate-[28deg] text-xs font-semibold tracking-[0.22em] text-foreground">{Array.from({ length: 24 }, (_, i) => <span key={i}>{me.profile.nickname} · REPORTLY · {new Date().toLocaleDateString()}</span>)}</div>\n    </div>
     <PageHeader title="Top Earners" description="Ranked by recorded order value, never by cash collected. You see positions for everyone, and figures only for accounts you are allowed to view. Refunded orders are excluded and rankings cannot be edited manually." actions={<Select value={period} onValueChange={(v) => navigate({ search: { period: v } })}><SelectTrigger className="w-44"><SelectValue /></SelectTrigger><SelectContent>{PERIODS.map((p) => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}<SelectItem value="all">All time</SelectItem></SelectContent></Select>} />
     {rows.length >= 3 && <div className="grid items-end gap-3 sm:grid-cols-3">{[rows[1], rows[0], rows[2]].map((r, i) => { if (!r) return null; const rank = [2, 1, 3][i]; return <div key={r.user_id} className={`rounded-xl border bg-card p-5 text-center ${rank === 1 ? "border-warning/50 bg-warning/5 sm:-translate-y-3" : ""}`}><div className="relative mx-auto w-fit"><PersonAvatar name={r.nickname} src={r.avatar_url} className="size-16" /><span className="absolute -bottom-1 -right-1 rounded-full bg-primary p-1.5 text-primary-foreground">{rank === 1 ? <Crown className="size-4" /> : <Medal className="size-4" />}</span></div><p className="mt-3 font-display text-lg font-bold">{r.nickname}</p>{figureHidden(r.total_value) ? <p className="mt-1 text-xs text-muted-foreground">Figures are private</p> : <><p className="mt-1 text-xl font-bold text-success">{money(r.total_value, currency)}</p><p className="text-xs text-muted-foreground">{r.order_count} orders · {r.completed_count} completed</p></>}</div>; })}</div>}
     <Section title={`Leaderboard · ${selected?.label ?? "All time"}`} actions={<Trophy className="size-5 text-warning-foreground" />}>
