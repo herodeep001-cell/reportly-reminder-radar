@@ -291,3 +291,53 @@ a:not([class*="text-"]) {
     outline: 3px solid Highlight;
   }
 }
+
+
+/* Mobile-first containment: content cards stack instead of becoming horizontal carousels. */
+@media (max-width: 640px) {
+  #main-content,
+  #main-content > *,
+  #main-content [data-slot="card"],
+  #main-content [data-slot="card-content"],
+  #main-content [data-slot="card-header"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Every page grid becomes a readable vertical card/list flow on phones. */
+  #main-content .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #main-content table {
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100%;
+    table-layout: fixed;
+  }
+
+  #main-content th,
+  #main-content td {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  #main-content [class*="overflow-x-auto"],
+  #main-content [class*="overflow-x-scroll"] {
+    overflow-x: clip !important;
+  }
+
+  #main-content [class*="min-w-["] {
+    min-width: 0 !important;
+  }
+
+  #main-content img,
+  #main-content svg,
+  #main-content canvas,
+  #main-content video {
+    max-width: 100%;
+  }
+}
