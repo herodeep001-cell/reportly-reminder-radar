@@ -196,10 +196,10 @@ function Dashboard() {
 
       {!manager && <RelationshipCards memberId={me.id} />}
 
-      <Section title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="ghost" size="sm"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
+      <Section title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="ghost" size="sm" className="shrink-0"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
         {recentReports.length ? <div className="divide-y">{recentReports.map((r) => {
           const p = person(r.user_id);
-          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex min-w-0 flex-col items-stretch gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-3">
             {manager && <PersonChip name={p?.nickname} src={p?.avatar_url} />}
             <div className="min-w-0 flex-1"><p className="text-sm font-medium">{r.report_date}{r.is_late ? " · Late" : ""}</p><p className="text-xs text-muted-foreground">{r.prospects_scouted} scouted · {r.replies_received} replies · {r.attended_office ? "Office attended" : "Absent"}</p></div>
             <StatusBadge status={r.status} /><Eye className="size-4 text-muted-foreground" />
