@@ -105,7 +105,7 @@ function Dashboard() {
 
   return (
     <div className="space-y-7">
-      <section className="relative isolate overflow-hidden rounded-[1.35rem] bg-[linear-gradient(118deg,#111827_0%,#1e1b4b_54%,#172554_100%)] px-5 py-7 text-white shadow-[0_18px_48px_-24px_rgba(30,27,75,0.55)] sm:px-8 sm:py-9">
+      <section className="relative isolate overflow-hidden rounded-[1.35rem] bg-[linear-gradient(118deg,#111827_0%,#1e1b4b_54%,#172554_100%)] px-4 py-5 text-white shadow-[0_18px_48px_-24px_rgba(30,27,75,0.55)] sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border-[46px] border-white/[0.045] after:absolute after:inset-5 after:rounded-full after:border after:border-white/[0.06]" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-4">
@@ -180,8 +180,8 @@ function Dashboard() {
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid grid-cols-3 gap-2 border-t pt-3 text-center">
-            {[3, 7, 30].map((d) => <div key={d}><p className="text-xs text-muted-foreground">Last {d} days</p><p className="mt-1 font-display font-bold">{money(valueFor(d), currency)}</p></div>)}
+          <div className="grid grid-cols-1 gap-2 border-t pt-3 text-center sm:grid-cols-3">
+            {[3, 7, 30].map((d) => <div key={d} className="flex items-center justify-between gap-3 rounded-md bg-muted/30 px-3 py-2 sm:block sm:bg-transparent sm:px-0 sm:py-0"><p className="text-xs text-muted-foreground">Last {d} days</p><p className="min-w-0 truncate font-display text-sm font-bold sm:mt-1 sm:text-base">{money(valueFor(d), currency)}</p></div>)}
           </div>
         </Section>
         <Section title="Reporting pulse">
