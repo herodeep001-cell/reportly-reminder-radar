@@ -46,7 +46,23 @@ function ReportHistory() {
       <Input type="date" aria-label="To date" value={search.to ?? ""} onChange={(e) => update({ to: e.target.value || undefined })} />
       <Select value={search.status ?? "all"} onValueChange={(v) => update({ status: v === "all" ? undefined : v })}><SelectTrigger><SelectValue placeholder="All statuses" /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="submitted">Submitted</SelectItem><SelectItem value="late">Late</SelectItem><SelectItem value="flagged">Flagged</SelectItem></SelectContent></Select>
     </div>
-    <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-[0_2px_12px_-8px_rgba(15,23,42,0.16)]">
+    <div className="space-y-3 md:hidden">
+      {filtered.length ? filtered.map((r) => { const p = people.data?.map.get(r.user_id); return <article key={r.id} className="rounded-xl border border-border/70 bg-card p-4 shadow-sm">
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="min-w-0"><p className="font-semibold tabular-nums">{r.report_date}{r.version > 1 && <span className="ml-2 text-xs font-normal text-muted-foreground">v{r.version}</span>}</p><div className="mt-2"><PersonChip name={p?.nickname} sub={me.isSuper ? p?.legal_name : undefined} src={p?.avatar_url} /></div></div>
+          <StatusBadge status={r.status} />
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-muted/40 p-3">
+          <div><p className="text-[11px] text-muted-foreground">Scouted</p><p className="mt-1 font-semibold tabular-nums">{r.prospects_scouted}</p></div>
+          <div><p className="text-[11px] text-muted-foreground">Contacted</p><p className="mt-1 font-semibold tabular-nums">{r.prospects_contacted}</p></div>
+          <div><p className="text-[11px] text-muted-foreground">Replies</p><p className="mt-1 font-semibold tabular-nums">{r.replies_received}</p></div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{r.attended_office ? "Office attended" : "Absent"}{r.is_late ? " · Late" : ""}</span><span>{fmtDateTime(r.submitted_at)}</span></div>
+        <div className="mt-3 flex justify-end"><Link to="/reports/$id" params={{ id: r.id }} className="inline-flex min-h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-success hover:bg-success/10"><Eye className="size-4" /> Open report</Link></div>
+        <div className="mt-3 border-t pt-3">{changes.isLoading ? <Loading /> : changes.error ? <ErrorBox error={changes.error} /> : <ReportThread submittedAt={r.submitted_at} changes={(changes.data ?? []).filter((change) => change.report_id === r.id)} />}</div>
+      </article>; }) : <EmptyState title="No reports match" description="Try changing the dates, status or search text." />}
+    </div>
+\n    <div className="hidden overflow-x-auto md:block rounded-2xl border border-border/70 bg-card shadow-[0_2px_12px_-8px_rgba(15,23,42,0.16)]">
       {filtered.length ? <Table className="min-w-[900px] whitespace-nowrap"><TableHeader><TableRow><TableHead>Report date</TableHead><TableHead>Member</TableHead><TableHead>Scouting</TableHead><TableHead>Prospecting</TableHead><TableHead>Attendance</TableHead><TableHead>Status</TableHead><TableHead>Submitted</TableHead><TableHead /></TableRow></TableHeader><TableBody>{filtered.map((r) => { const p = people.data?.map.get(r.user_id); return <Fragment key={r.id}><TableRow><TableCell className="font-medium">{r.report_date}{r.version > 1 && <span className="ml-2 text-xs text-muted-foreground">v{r.version}</span>}</TableCell><TableCell><PersonChip name={p?.nickname} sub={me.isSuper ? p?.legal_name : undefined} src={p?.avatar_url} /></TableCell><TableCell>{r.prospects_scouted} scouted</TableCell><TableCell>{r.prospects_contacted} contacted · {r.replies_received} replies</TableCell><TableCell>{r.attended_office ? "Present" : "Absent"}</TableCell><TableCell><StatusBadge status={r.status} /></TableCell><TableCell className="text-xs text-muted-foreground">{fmtDateTime(r.submitted_at)}</TableCell><TableCell><Link to="/reports/$id" params={{ id: r.id }} className="inline-flex items-center gap-1 text-sm font-medium text-success hover:underline"><Eye className="size-4" /> Open</Link></TableCell></TableRow><TableRow><TableCell colSpan={8} className="bg-muted/30">{changes.isLoading ? <Loading /> : changes.error ? <ErrorBox error={changes.error} /> : <ReportThread submittedAt={r.submitted_at} changes={(changes.data ?? []).filter((c) => c.report_id === r.id)} />}</TableCell></TableRow></Fragment>; })}</TableBody></Table> : <EmptyState title="No reports match" description="Try changing the dates, status or search text." />}
     </div>
   </div>;
