@@ -196,16 +196,26 @@ function Dashboard() {
 
       {!manager && <RelationshipCards memberId={me.id} />}
 
-      <Section className="min-w-0 overflow-hidden" title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="outline" size="sm" className="h-9 shrink-0 rounded-full px-3"><Link to="/reports">All reports<ArrowRight className="ml-1 size-4" /></Link></Button>}>
-        {recentReports.length ? <div className="grid min-w-0 gap-2.5">{recentReports.map((r) => {
+      <Section className="min-w-0 overflow-hidden" title={me.isSuper ? "Latest reports" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="outline" size="sm" className="h-9 shrink-0 rounded-full px-3"><Link to="/reports">View all reports<ArrowRight className="ml-1 size-4" /></Link></Button>}>
+        {recentReports.length ? <div className="grid min-w-0 gap-3">{recentReports.map((r) => {
           const p = person(r.user_id);
-          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl border border-border/60 bg-muted/20 p-3 transition-colors hover:border-primary/20 hover:bg-muted/50 sm:flex sm:gap-3 sm:p-4">
-            {manager && <div className="col-span-2 min-w-0 sm:flex-1"><PersonChip name={p?.nickname} src={p?.avatar_url} /></div>}
-            <div className="min-w-0 sm:flex-1"><p className="break-words text-sm font-semibold tabular-nums">{r.report_date}{r.is_late ? " · Late" : ""}</p><p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{r.prospects_scouted} scouted · {r.replies_received} replies · {r.attended_office ? "Office attended" : "Absent"}</p></div>
-            <div className="flex min-w-0 items-center gap-2 justify-self-end"><StatusBadge status={r.status} /><Eye className="size-4 shrink-0 text-muted-foreground" /></div>
+          return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="block w-full min-w-0 rounded-xl border border-border/70 bg-background p-3.5 transition-colors hover:border-primary/25 hover:bg-muted/20 sm:p-4">
+            <div className="flex min-w-0 items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                {manager && <div className="mb-2 min-w-0"><PersonChip name={p?.nickname} src={p?.avatar_url} /></div>}
+                <p className="break-words text-sm font-semibold tabular-nums">{r.report_date}{r.is_late ? " · Late" : ""}</p>
+              </div>
+              <StatusBadge status={r.status} className="max-w-[45%] shrink-0" />
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2"><p className="text-[10px] leading-4 text-muted-foreground sm:text-xs">Scouted</p><p className="mt-0.5 text-base font-semibold tabular-nums">{r.prospects_scouted}</p></div>
+              <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2"><p className="text-[10px] leading-4 text-muted-foreground sm:text-xs">Replies</p><p className="mt-0.5 text-base font-semibold tabular-nums">{r.replies_received}</p></div>
+              <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2"><p className="text-[10px] leading-4 text-muted-foreground sm:text-xs">Attendance</p><p className="mt-0.5 break-words text-xs font-semibold sm:text-sm">{r.attended_office ? "Present" : "Absent"}</p></div>
+            </div>
+            <div className="mt-3 flex items-center justify-end gap-1.5 text-xs font-semibold text-primary">Open report <Eye className="size-3.5" /></div>
           </Link>;
         })}</div> : <EmptyState title="No reports in this period" description="Submitted daily reports will appear here." />}
-      </Section>
+      </Section>n>
     </div>
   );
 }
