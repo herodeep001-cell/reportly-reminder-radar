@@ -140,7 +140,7 @@ function AppLayout() {
             <span className="max-w-32 truncate text-xs font-medium text-muted-foreground">{me.profile.nickname}</span>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-3 pb-24 pt-4 sm:px-6 sm:pt-8 sm:pb-24 lg:px-9 lg:py-9">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 overflow-x-clip px-3 pb-24 pt-4 sm:px-6 sm:pt-8 sm:pb-24 lg:px-9 lg:py-9">
           <Outlet />
         </main>
         <nav aria-label="Mobile primary navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] pt-1 backdrop-blur-xl md:hidden">
