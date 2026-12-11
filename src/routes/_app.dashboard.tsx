@@ -104,7 +104,7 @@ function Dashboard() {
   const person = (id: string) => people.data?.map.get(id);
 
   return (
-    <div className="space-y-7">
+    <div className="w-full min-w-0 space-y-7 overflow-x-clip">
       <section className="relative isolate overflow-hidden rounded-[1.35rem] bg-[linear-gradient(118deg,#111827_0%,#1e1b4b_54%,#172554_100%)] px-4 py-5 text-white shadow-[0_18px_48px_-24px_rgba(30,27,75,0.55)] sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border-[46px] border-white/[0.045] after:absolute after:inset-5 after:rounded-full after:border after:border-white/[0.06]" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -166,8 +166,8 @@ function Dashboard() {
         {!memberCount && <p className="mt-3 rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">You have no approved team members yet, so nobody else can appear here. <Link to="/team" className="font-medium text-foreground underline">Add a team member</Link> — they join once the Super Admin approves the request.</p>}
       </Section>}
 
-      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <Section title="Order value trend" actions={<span className="text-xs text-muted-foreground">Last 14 days · {currency}</span>}>
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[1.6fr_1fr]">
+        <Section className="min-w-0 overflow-hidden" title="Order value trend" actions={<span className="text-xs text-muted-foreground">Last 14 days · {currency}</span>}>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chart} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
@@ -184,7 +184,7 @@ function Dashboard() {
             {[3, 7, 30].map((d) => <div key={d} className="flex items-center justify-between gap-3 rounded-md bg-muted/30 px-3 py-2 sm:block sm:bg-transparent sm:px-0 sm:py-0"><p className="text-xs text-muted-foreground">Last {d} days</p><p className="min-w-0 truncate font-display text-sm font-bold sm:mt-1 sm:text-base">{money(valueFor(d), currency)}</p></div>)}
           </div>
         </Section>
-        <Section title="Reporting pulse">
+        <Section className="min-w-0 overflow-hidden" title="Reporting pulse">
           <div className="space-y-3">
             <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-3"><CheckCircle2 className="size-5 text-success" /><div className="flex-1"><p className="text-sm font-medium">7-day order performance</p><p className="text-xs text-muted-foreground">Compared with the previous 7 days</p></div><StatCardInline value={pctChange(recentValue, previousValue)} /></div>
             <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-3"><Clock3 className="size-5 text-warning-foreground" /><div><p className="text-sm font-medium">{allReports.filter((r) => r.is_late).length} late reports</p><p className="text-xs text-muted-foreground">Across the last 30 days</p></div></div>
@@ -196,7 +196,7 @@ function Dashboard() {
 
       {!manager && <RelationshipCards memberId={me.id} />}
 
-      <Section title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="ghost" size="sm" className="shrink-0"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
+      <Section className="min-w-0 overflow-hidden" title={me.isSuper ? "Latest reports across the organisation" : me.isAdmin ? "Recent team reports" : "My recent reports"} actions={<Button asChild variant="ghost" size="sm" className="shrink-0"><Link to="/reports">View all<ArrowRight /></Link></Button>}>
         {recentReports.length ? <div className="divide-y">{recentReports.map((r) => {
           const p = person(r.user_id);
           return <Link key={r.id} to="/reports/$id" params={{ id: r.id }} className="flex w-full min-w-0 flex-col gap-3 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center md:gap-3">
