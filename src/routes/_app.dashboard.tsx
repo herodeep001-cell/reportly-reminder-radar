@@ -195,8 +195,6 @@ function Dashboard() {
       </div>
 
       {!manager && <RelationshipCards memberId={me.id} />}
-
-n>
     </div>
   );
 }
