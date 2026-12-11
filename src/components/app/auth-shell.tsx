@@ -10,12 +10,12 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
           <FileBarChart2 className="size-6" /> Reportly
         </div>
         <div>
-          <p className="font-display text-4xl font-bold leading-tight">Every day, accounted for.</p>
+          <p className="font-display text-4xl font-bold leading-tight">Stay on top of what matters.</p>
           <p className="mt-4 max-w-md text-primary-foreground/75">
-            Daily reports, orders, money and attendance for your whole organisation — with a clear line of responsibility from every member to the top.
+            Keep reports, orders, finances and attendance organised in one place. See what needs attention and who is responsible.
           </p>
         </div>
-        <p className="text-xs text-primary-foreground/60">Internal use only · All activity is recorded</p>
+        <p className="text-xs text-primary-foreground/60">A simpler way to keep your team organised</p>
       </aside>
       <main className="flex items-center justify-center bg-background px-4 py-10">
         <Card className={wide ? "w-full max-w-xl" : "w-full max-w-md"}>
