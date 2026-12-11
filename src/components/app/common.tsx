@@ -81,12 +81,12 @@ export function pctChange(cur: number, prev: number) {
 
 export function Section({ title, actions, children, className }: { title: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <Card className={cn("gap-4 rounded-2xl border-border/70 bg-card py-5 shadow-[0_2px_12px_-8px_rgba(15,23,42,0.16)]", className)}>
-      <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 px-5 pb-1">
-        <CardTitle className="font-display text-[15px] font-bold tracking-tight">{title}</CardTitle>
-        {actions}
+    <Card className={cn("w-full min-w-0 gap-4 overflow-hidden rounded-2xl border-border/70 bg-card py-5 shadow-[0_2px_12px_-8px_rgba(15,23,42,0.16)]", className)}>
+      <CardHeader className="flex min-w-0 flex-row flex-wrap items-center justify-between gap-3 space-y-0 px-5 pb-1">
+        <CardTitle className="min-w-0 flex-1 whitespace-normal break-words font-display text-[15px] font-bold tracking-tight">{title}</CardTitle>
+        {actions && <div className="shrink-0">{actions}</div>}
       </CardHeader>
-      <CardContent className="px-5">{children}</CardContent>
+      <CardContent className="w-full min-w-0 px-5">{children}</CardContent>
     </Card>
   );
 }
