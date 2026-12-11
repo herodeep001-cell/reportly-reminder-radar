@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { Bell, FileBarChart2, LogOut } from "lucide-react";
+import { Bell, FileBarChart2, LogOut, MoreHorizontal } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery, useMe } from "@/hooks/use-me";
 import { navFor } from "@/components/app/nav";
@@ -34,6 +34,7 @@ function AppLayout() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const mobileShortcuts = navFor(me?.role ?? "member").flatMap((g) => g.items).filter((item) => ["/dashboard", "/report", "/team", "/people", "/reports", "/orders", "/finances"].includes(item.to)).filter((item, index, all) => all.findIndex((candidate) => candidate.to === item.to) === index).slice(0, 4);
 
   const unread = useQuery({
     queryKey: ["notifications", "unread"],
@@ -138,9 +139,24 @@ function AppLayout() {
             <span className="max-w-32 truncate text-xs font-medium text-muted-foreground">{me.profile.nickname}</span>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-9 lg:py-9">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-3 pb-24 pt-4 sm:px-6 sm:py-8 lg:px-9 lg:py-9">
           <Outlet />
         </main>
+        <nav aria-label="Mobile primary navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-1 pb-[env(safe-area-inset-bottom)] pt-1 backdrop-blur-xl md:hidden">
+          <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+            {mobileShortcuts.map((item) => {
+              const active = path === item.to || path.startsWith(item.to + "/");
+              return <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[10px] font-medium transition-colors ${active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}>
+                <item.icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
+                <span className="max-w-full truncate">{item.label}</span>
+              </Link>;
+            })}
+            <SidebarTrigger aria-label="More navigation" className="flex h-auto w-full flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-muted-foreground hover:bg-muted">
+              <MoreHorizontal className="size-5" />
+              <span className="text-[10px] font-medium">More</span>
+            </SidebarTrigger>
+          </div>
+        </nav>
       </SidebarInset>
     </SidebarProvider>
   );
